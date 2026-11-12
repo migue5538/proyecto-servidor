@@ -3,4 +3,4 @@ from django.http import HttpResponse
 
 # Create your views here.
 def inicio(request):
-    return HttpResponse("<h1>Bienvenido a la página de inicio del proyecto.</h1>")
+    return render(request, 'proyecto/inicio.html')
