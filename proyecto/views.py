@@ -1,39 +1,53 @@
+from django.http import Http404
 from django.shortcuts import render
+
+ACTIVIDADES = [
+    {
+        'id': 1,
+        'nombre': 'Actividad 1',
+        'descripcion': 'Disfruta de música en directo.',
+        'puntuacion': 4.5
+    },
+    {
+        'id': 2,
+        'nombre': 'Actividad 2',
+        'descripcion': 'Haz deporte con otras personas.',
+        'puntuacion': 4.0
+    },
+    {
+        'id': 3,
+        'nombre': 'Actividad 3',
+        'descripcion': 'Visita un mercado local.',
+        'puntuacion': 3.5
+    },
+]
 
 
 def inicio(request):
     titulo= "Bienvenido a mi proyecto"
     mensaje= "Elige una de las siguientes actividades: "
 
-    contexto={
+    contexto = {
         'titulo': titulo,
-        'mensaje': mensaje
+        'mensaje': mensaje,
+        'actividades': ACTIVIDADES,
     }
 
-    actividades = [
-        {
-            'id': 1,
-            'nombre': 'Actividad 1',
-            'descripcion': 'Disfruta de música en directo.',
-            'puntuacion': 4.5
-        },
-        {
-            'id': 2,
-            'nombre': 'Actividad 2',
-            'descripcion': 'Haz deporte con otras personas.',
-            'puntuacion': 4.0
-        },
-        {
-            'id': 3,
-            'nombre': 'Actividad 3',
-            'descripcion': 'Visita un mercado local.',
-            'puntuacion': 3.5
-        },
-    ]
     media = (
-        sum(actividad['puntuacion'] for actividad in actividades) / len(actividades)
-        if actividades else 0
+        sum(actividad['puntuacion'] for actividad in ACTIVIDADES) / len(ACTIVIDADES)
+        if ACTIVIDADES else 0
     )
-    contexto['actividades'] = actividades
     contexto['media'] = media
     return render(request, 'proyecto/inicio.html', contexto)
+
+
+def detalle_actividad(request):
+    actividad_id = request.GET.get('id')
+    actividad = next(
+        (actividad for actividad in ACTIVIDADES if str(actividad['id']) == actividad_id),
+        None,
+    )
+    if actividad is None:
+        raise Http404('Actividad no encontrada')
+
+    return render(request, 'proyecto/detalle.html', {'actividad': actividad})

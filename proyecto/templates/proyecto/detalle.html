@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ actividad.nombre }}</title>
+</head>
+<body>
+    <h1>{{ actividad.nombre }}</h1>
+    <p>{{ actividad.descripcion }}</p>
+    <p>Puntuación: {{ actividad.puntuacion }} / 5</p>
+    <a href="{% url 'inicio' %}">Volver a la lista</a>
+</body>
+</html>

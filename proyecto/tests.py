@@ -11,6 +11,19 @@ class InicioViewTests(TestCase):
         self.assertTemplateUsed(response, 'proyecto/inicio.html')
 
 
+class ActividadViewTests(TestCase):
+    def test_detalle_uses_id_to_find_actividad(self):
+        response = self.client.get(reverse('detalle_actividad'), {'id': 1})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Actividad 1')
+
+    def test_detalle_returns_404_for_unknown_id(self):
+        response = self.client.get(reverse('detalle_actividad'), {'id': 999})
+
+        self.assertEqual(response.status_code, 404)
+
+
 class PerfilModelTests(TestCase):
     def test_str_returns_nombre(self):
         persona = perfil.objects.create(
