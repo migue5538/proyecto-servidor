@@ -6,18 +6,21 @@ ACTIVIDADES = [
         'id': 1,
         'nombre': 'Actividad 1',
         'descripcion': 'Disfruta de música en directo.',
+        'descripcion_grande': '',
         'puntuacion': 4.5
     },
     {
         'id': 2,
         'nombre': 'Actividad 2',
         'descripcion': 'Haz deporte con otras personas.',
+        'descripcion_grande': '',
         'puntuacion': 4.0
     },
     {
         'id': 3,
         'nombre': 'Actividad 3',
         'descripcion': 'Visita un mercado local.',
+        'descripcion_grande': '',
         'puntuacion': 3.5
     },
 ]
