@@ -11,6 +11,7 @@
     <main>
         <h1>{{ titulo }}</h1>
         <p>{{ mensaje }}</p>
+        <p><a href="{% url 'crear_actividad' %}">Añadir un nuevo plan</a></p>
 
         <h2>Actividades</h2>
         {% for actividad in actividades %}
@@ -36,6 +37,19 @@
         {% endfor %}
 
         <h2>Media de puntuaciones: {{ media|floatformat:1 }} / 5</h2>
+
+        <h2>Planes propuestos</h2>
+        {% for plan in planes %}
+            <article>
+                <h3>{{ plan.titulo }}</h3>
+                <p>Categoría: {{ plan.get_categoria_display }}</p>
+                <p>Fecha y hora: {{ plan.fecha_hora|date:"d/m/Y H:i" }}</p>
+                <p>Ubicación: {{ plan.ubicacion }}</p>
+                <p>{{ plan.descripcion }}</p>
+            </article>
+        {% empty %}
+            <p>Aún no hay planes propuestos.</p>
+        {% endfor %}
     </main>
 </body>
 </html>
