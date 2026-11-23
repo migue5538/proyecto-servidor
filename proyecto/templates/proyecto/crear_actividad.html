@@ -1,19 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Añadir un plan</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}">
 </head>
-<body>
-    <main>
-        <h1>Añadir un nuevo plan</h1>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Guardar plan</button>
-        </form>
-        <a href="{% url 'inicio' %}">Volver al inicio</a>
+<body class="form-page">
+    <header class="hero hero-compact">
+        <div class="hero-inner">
+            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Nuevo plan</p>
+            <h1>Añade un plan a Plan&Go</h1>
+            <p class="hero-copy">Comparte una idea y encuentra gente con quien disfrutarla.</p>
+        </div>
+    </header>
+    <main class="page-container page-container-narrow">
+        <section class="card form-card">
+            <p class="form-intro">Cuéntanos los detalles para que otras personas puedan sumarse.</p>
+            <form class="plan-form" method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="form-actions">
+                    <button class="button" type="submit">Guardar plan <span aria-hidden="true">→</span></button>
+                    <a href="{% url 'inicio' %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
     </main>
 </body>
 </html>

@@ -8,48 +8,84 @@
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}">
 </head>
 <body>
-    <main>
-        <h1>{{ titulo }}</h1>
-        <p>{{ mensaje }}</p>
-        <p><a href="{% url 'crear_actividad' %}">Añadir un nuevo plan</a></p>
+    <header class="hero">
+        <div class="hero-inner">
+            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="eyebrow">Ideas para disfrutar juntos</p>
+            <h1>{{ titulo }}</h1>
+            <p class="hero-copy">{{ mensaje }}</p>
+            <a class="button" href="{% url 'crear_actividad' %}">Propón un plan <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
 
-        <h2>Actividades</h2>
-        {% for actividad in actividades %}
-            <article>
-                {% if actividad.puntuacion >= 4.5 %}
-                    <p>¡Muy recomendable!</p>
-                {% elif actividad.puntuacion >= 4 %}
-                    <p>Buena actividad.</p>
-                {% else %}
-                    <p>Una experiencia para empezar.</p>
-                {% endif %}
+    <main class="page-container">
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Inspírate</p>
+                    <h2>Actividades destacadas</h2>
+                </div>
+            </div>
+            <div class="card-grid">
+                {% for actividad in actividades %}
+                    <article class="card activity-card">
+                        <div class="card-top">
+                            <span class="badge rating-badge">★ {{ actividad.puntuacion }} / 5</span>
+                            <span class="recommendation">
+                                {% if actividad.puntuacion >= 4.5 %}
+                                    Muy recomendable
+                                {% elif actividad.puntuacion >= 4 %}
+                                    Buena actividad
+                                {% else %}
+                                    Para descubrir
+                                {% endif %}
+                            </span>
+                        </div>
+                        <h3>{{ actividad.nombre }}</h3>
+                        <p class="card-description">{{ actividad.descripcion }}</p>
+                        <a class="card-link" href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">Ver actividad <span aria-hidden="true">→</span></a>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">No hay actividades disponibles.</p>
+                {% endfor %}
+            </div>
+        </section>
 
-                <h3>{{ actividad.nombre }}</h3>
-                <p>{{ actividad.descripcion }}</p>
-                <p>Puntuación: {{ actividad.puntuacion }} / 5</p>
-                <a href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">Ver detalle</a>
-            </article>
-            {% if not forloop.last %}
-                <hr>
-            {% endif %}
-        {% empty %}
-            <p>No hay actividades disponibles.</p>
-        {% endfor %}
+        <div class="score-summary">
+            <p>La comunidad puntúa las actividades con una media de</p>
+            <span class="score-value">{{ media|floatformat:1 }} / 5</span>
+        </div>
 
-        <h2>Media de puntuaciones: {{ media|floatformat:1 }} / 5</h2>
-
-        <h2>Planes propuestos</h2>
-        {% for plan in planes %}
-            <article>
-                <h3>{{ plan.titulo }}</h3>
-                <p>Categoría: {{ plan.get_categoria_display }}</p>
-                <p>Fecha y hora: {{ plan.fecha_hora|date:"d/m/Y H:i" }}</p>
-                <p>Ubicación: {{ plan.ubicacion }}</p>
-                <p>{{ plan.descripcion }}</p>
-            </article>
-        {% empty %}
-            <p>Aún no hay planes propuestos.</p>
-        {% endfor %}
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Compartidos por la comunidad</p>
+                    <h2>Planes propuestos</h2>
+                </div>
+                <a class="card-link" href="{% url 'crear_actividad' %}">Añadir plan <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="card-grid">
+                {% for plan in planes %}
+                    <article class="card plan-card">
+                        <span class="badge">{{ plan.get_categoria_display }}</span>
+                        <h3>{{ plan.titulo }}</h3>
+                        <dl class="plan-details">
+                            <div>
+                                <dt>Fecha y hora</dt>
+                                <dd>{{ plan.fecha_hora|date:"d/m/Y H:i" }}</dd>
+                            </div>
+                            <div>
+                                <dt>Ubicación</dt>
+                                <dd>{{ plan.ubicacion }}</dd>
+                            </div>
+                        </dl>
+                        <p class="card-description">{{ plan.descripcion }}</p>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>
+                {% endfor %}
+            </div>
+        </section>
     </main>
 </body>
 </html>

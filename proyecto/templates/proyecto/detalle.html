@@ -1,14 +1,26 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ actividad.nombre }}</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}">
 </head>
-<body>
-    <h1>{{ actividad.nombre }}</h1>
-    <p>{{ actividad.descripcion }}</p>
-    <p>Puntuación: {{ actividad.puntuacion }} / 5</p>
-    <a href="{% url 'inicio' %}">Volver a la lista</a>
+<body class="detail-page">
+    <header class="hero hero-compact">
+        <div class="hero-inner">
+            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Actividad</p>
+            <h1>{{ actividad.nombre }}</h1>
+        </div>
+    </header>
+    <main class="page-container page-container-narrow">
+        <article class="card detail-card">
+            <span class="badge rating-badge">★ {{ actividad.puntuacion }} / 5</span>
+            <p class="card-description">{{ actividad.descripcion }}</p>
+            <a class="button back-link" href="{% url 'inicio' %}">Volver a las actividades</a>
+        </article>
+    </main>
 </body>
 </html>
