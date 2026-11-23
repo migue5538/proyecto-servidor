@@ -1,8 +1,5 @@
-from datetime import datetime, timezone
-
 from django.test import TestCase
 from django.urls import reverse
-from django.contrib.auth import get_user_model
 
 from .forms import ActividadForm
 from .models import Actividad, perfil
@@ -57,23 +54,12 @@ class CrearActividadViewTests(TestCase):
         PLANES_CREADOS.clear()
         self.addCleanup(PLANES_CREADOS.clear)
 
-        self.user = get_user_model().objects.create_user(
-            username='usuario',
-            password='clave-segura-123',
-        )
-
-    def test_requires_authenticated_user(self):
+    def test_any_user_can_create_activity(self):
         response = self.client.get(reverse('crear_actividad'))
 
-        self.assertEqual(response.status_code, 302)
-        self.assertIn('/accounts/login/', response.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'proyecto/crear_actividad.html')
 
-        login_response = self.client.get(response.url)
-        self.assertEqual(login_response.status_code, 200)
-        self.assertTemplateUsed(login_response, 'registration/login.html')
-
-    def test_authenticated_user_can_create_activity(self):
-        self.client.force_login(self.user)
         response = self.client.post(
             reverse('crear_actividad'),
             {
@@ -86,19 +72,9 @@ class CrearActividadViewTests(TestCase):
         )
 
         self.assertRedirects(response, reverse('inicio'))
-        actividad = PLANES_CREADOS[0]
-        self.assertEqual(actividad.titulo, 'Concierto')
-        self.assertEqual(actividad.ubicacion, 'Centro')
-
-    def test_inicio_displays_created_activity(self):
-        PLANES_CREADOS.append(Actividad(
-            titulo='Taller de cocina',
-            categoria=Actividad.Categoria.GASTRONOMIA,
-            fecha_hora=datetime(2026, 12, 1, 19, 30, tzinfo=timezone.utc),
-            ubicacion='Centro',
-            descripcion='Prepara una receta',
-        ))
+        self.assertEqual(len(PLANES_CREADOS), 1)
 
         response = self.client.get(reverse('inicio'))
-
-        self.assertContains(response, 'Taller de cocina')
+        self.assertContains(response, 'Concierto')
+        self.assertContains(response, 'Centro')
+        self.assertContains(response, 'Música en directo')

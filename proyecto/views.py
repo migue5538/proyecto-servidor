@@ -1,9 +1,7 @@
 from django.http import Http404
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import ActividadForm
-from .models import Actividad
 
 # Datos de ejemplo utilizados por las vistas de actividades.
 ACTIVIDADES = [
@@ -77,7 +75,6 @@ def detalle_actividad(request):
     return render(request, 'proyecto/detalle.html', {'actividad': actividad})
 
 
-@login_required
 def crear_actividad(request):
     if request.method == 'POST':
         form = ActividadForm(request.POST)
