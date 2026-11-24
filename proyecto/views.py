@@ -1,30 +1,29 @@
 from django.http import Http404
 from django.shortcuts import redirect, render
 
-from .forms import ActividadForm
+from .forms import ActividadForm, LoginForm, RegistroForm
 
-# Datos de ejemplo utilizados por las vistas de actividades.
 ACTIVIDADES = [
     {
         'id': 1,
         'nombre': 'Actividad 1',
         'descripcion': 'Disfruta de música en directo.',
         'descripcion_grande': '',
-        'puntuacion': 4.5
+        'puntuacion': 4.5,
     },
     {
         'id': 2,
         'nombre': 'Actividad 2',
         'descripcion': 'Haz deporte con otras personas.',
         'descripcion_grande': '',
-        'puntuacion': 4.0
+        'puntuacion': 4.0,
     },
     {
         'id': 3,
         'nombre': 'Actividad 3',
         'descripcion': 'Visita un mercado local.',
         'descripcion_grande': '',
-        'puntuacion': 3.5
+        'puntuacion': 3.5,
     },
 ]
 
@@ -32,57 +31,44 @@ PLANES_CREADOS = []
 
 
 def inicio(request):
-    # Textos que se muestran como cabecera en la página principal.
-    titulo= "Bienvenido a mi proyecto"
-    mensaje= "Elige una de las siguientes actividades: "
-
-    planes = sorted(PLANES_CREADOS, key=lambda plan: plan.fecha_hora)
-
-    # Datos enviados a la plantilla inicio.html.
-    contexto = {
-        'titulo': titulo,
-        'mensaje': mensaje,
+    media = sum(a['puntuacion'] for a in ACTIVIDADES) / len(ACTIVIDADES) if ACTIVIDADES else 0
+    return render(request, 'proyecto/inicio.html', {
+        'titulo': 'Bienvenido a mi proyecto',
+        'mensaje': 'Elige una de las siguientes actividades:',
         'actividades': ACTIVIDADES,
-        'planes': planes,
-    }
+        'planes': sorted(PLANES_CREADOS, key=lambda plan: plan.fecha_hora),
+        'media': media,
+    })
 
-    # Calcula la puntuación media; usa 0 si no hay actividades.
-    media = (
-        sum(actividad['puntuacion'] for actividad in ACTIVIDADES) / len(ACTIVIDADES)
-        if ACTIVIDADES else 0
-    )
-    contexto['media'] = media
 
-    # Renderiza la página principal con el contexto calculado.
-    return render(request, 'proyecto/inicio.html', contexto)
+def login(request):
+    return render(request, 'proyecto/auth.html', {
+        'modo': 'login',
+        'form': LoginForm(),
+    })
+
+
+def registro(request):
+    return render(request, 'proyecto/auth.html', {
+        'modo': 'registro',
+        'form': RegistroForm(),
+    })
 
 
 def detalle_actividad(request):
-    # Obtiene el identificador de la actividad desde los parámetros de la URL.
-    actividad_id = request.GET.get('id')
-
-    # Busca una actividad cuyo identificador coincida con el solicitado.
     actividad = next(
-        (actividad for actividad in ACTIVIDADES if str(actividad['id']) == actividad_id),
+        (a for a in ACTIVIDADES if str(a['id']) == request.GET.get('id')),
         None,
     )
-
-    # Devuelve un error 404 cuando no existe la actividad solicitada.
     if actividad is None:
         raise Http404('Actividad no encontrada')
-
-    # Renderiza la plantilla con los datos de la actividad encontrada.
     return render(request, 'proyecto/detalle.html', {'actividad': actividad})
 
 
 def crear_actividad(request):
-    if request.method == 'POST':
-        form = ActividadForm(request.POST)
-        if form.is_valid():
-            plan = form.save(commit=False)
-            PLANES_CREADOS.append(plan)
-            return redirect('inicio')
-    else:
-        form = ActividadForm()
+    form = ActividadForm(request.POST if request.method == 'POST' else None)
+    if form.is_valid():
+        PLANES_CREADOS.append(form.save(commit=False))
+        return redirect('inicio')
 
     return render(request, 'proyecto/crear_actividad.html', {'form': form})

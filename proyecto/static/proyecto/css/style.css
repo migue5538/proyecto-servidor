@@ -380,6 +380,34 @@ textarea:focus-visible {
     margin-top: 1.25rem;
 }
 
+.auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.auth-links a {
+    color: #ffffff;
+}
+
+.auth-card {
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.auth-message {
+    min-height: 1.6em;
+    margin: 0 0 0.75rem;
+    color: var(--brand-dark);
+    font-weight: 650;
+}
+
+.auth-switch {
+    margin: 1.25rem 0 0;
+    color: var(--muted);
+}
+
 @media (max-width: 600px) {
     .hero {
         padding: 1.5rem 1.25rem 2.5rem;

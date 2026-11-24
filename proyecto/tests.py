@@ -14,6 +14,20 @@ class InicioViewTests(TestCase):
         self.assertTemplateUsed(response, 'proyecto/inicio.html')
 
 
+class AuthFormTests(TestCase):
+    def test_login_page_renders_login_fields(self):
+        response = self.client.get(reverse('login'))
+
+        self.assertContains(response, 'name="usuario"')
+        self.assertContains(response, 'name="contrasena"')
+
+    def test_registration_page_renders_profile_and_account_fields(self):
+        response = self.client.get(reverse('registro'))
+
+        for field in ('nombre', 'genero', 'anio_nacimiento', 'usuario', 'contrasena'):
+            self.assertContains(response, f'name="{field}"')
+
+
 class ActividadViewTests(TestCase):
     def test_detalle_uses_id_to_find_actividad(self):
         response = self.client.get(reverse('detalle_actividad'), {'id': 1})
