@@ -8,21 +8,33 @@ ACTIVIDADES = [
         'id': 1,
         'nombre': 'Actividad 1',
         'descripcion': 'Disfruta de música en directo.',
-        'descripcion_grande': '',
+        'descripcion_grande': (
+            'Vive una experiencia inolvidable escuchando música en directo junto a otras personas. '
+            'Puedes descubrir nuevos artistas, disfrutar de diferentes estilos musicales y compartir '
+            'una tarde o noche llena de ritmo, ambiente y buena compañía.'
+        ),
         'puntuacion': 4.5,
     },
     {
         'id': 2,
         'nombre': 'Actividad 2',
         'descripcion': 'Haz deporte con otras personas.',
-        'descripcion_grande': '',
+        'descripcion_grande': (
+            'Participa en una actividad deportiva y mejora tu bienestar mientras conoces a gente '
+            'con tus mismos intereses. Puedes elegir una sesión adaptada a tu nivel, practicar '
+            'ejercicio al aire libre y convertir el deporte en una experiencia divertida y social.'
+        ),
         'puntuacion': 4.0,
     },
     {
         'id': 3,
         'nombre': 'Actividad 3',
         'descripcion': 'Visita un mercado local.',
-        'descripcion_grande': '',
+        'descripcion_grande': (
+            'Recorre un mercado local y descubre productos tradicionales, artesanía y puestos '
+            'especializados. La visita te permitirá conocer la cultura de la zona, conversar con '
+            'los comerciantes y encontrar sabores o objetos únicos que no suelen verse en tiendas.'
+        ),
         'puntuacion': 3.5,
     },
 ]
@@ -31,6 +43,7 @@ PLANES_CREADOS = []
 
 
 def inicio(request):
+    # Sector: página principal y cálculo de la valoración media.
     media = sum(a['puntuacion'] for a in ACTIVIDADES) / len(ACTIVIDADES) if ACTIVIDADES else 0
     return render(request, 'proyecto/inicio.html', {
         'titulo': 'Bienvenido a mi proyecto',
@@ -42,6 +55,7 @@ def inicio(request):
 
 
 def login(request):
+    # Sector: muestra el formulario de inicio de sesión.
     return render(request, 'proyecto/auth.html', {
         'modo': 'login',
         'form': LoginForm(),
@@ -49,13 +63,20 @@ def login(request):
 
 
 def registro(request):
+    # Sector: muestra el formulario de registro.
     return render(request, 'proyecto/auth.html', {
         'modo': 'registro',
         'form': RegistroForm(),
     })
 
 
+def perfil(request):
+    # Sector: muestra la página privada que procesa el navegador.
+    return render(request, 'proyecto/perfil.html')
+
+
 def detalle_actividad(request):
+    # Sector: busca una actividad por su identificador.
     actividad = next(
         (a for a in ACTIVIDADES if str(a['id']) == request.GET.get('id')),
         None,
@@ -66,6 +87,7 @@ def detalle_actividad(request):
 
 
 def crear_actividad(request):
+    # Sector: valida y crea temporalmente un nuevo plan.
     form = ActividadForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         PLANES_CREADOS.append(form.save(commit=False))

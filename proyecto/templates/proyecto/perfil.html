@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi zona privada - Plan&Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=3">
+    <script src="{% static 'proyecto/js/account.js' %}" defer></script>
+</head>
+<body>
+    <!-- Sector: cabecera de la zona privada. -->
+    <header class="hero hero-compact">
+        <div class="hero-inner">
+            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Zona privada</p>
+            <h1>Mi perfil</h1>
+            <p class="hero-copy">Tus datos guardados en este navegador.</p>
+        </div>
+    </header>
+
+    <!-- Sector: datos privados obtenidos desde localStorage. -->
+    <main class="page-container page-container-narrow">
+        <section class="card profile-card" data-private-content hidden>
+            <div class="profile-header">
+                <div class="profile-avatar" data-profile-initial aria-hidden="true">P</div>
+                <div>
+                    <h2 data-profile-name>Usuario</h2>
+                    <p data-profile-username class="card-description"></p>
+                </div>
+            </div>
+
+            <dl class="profile-details">
+                <div>
+                    <dt>Nombre</dt>
+                    <dd data-profile-full-name></dd>
+                </div>
+                <div>
+                    <dt>Género</dt>
+                    <dd data-profile-gender></dd>
+                </div>
+                <div>
+                    <dt>Año de nacimiento</dt>
+                    <dd data-profile-birth-year></dd>
+                </div>
+            </dl>
+
+            <!-- Sector: cambiar usuario y contraseña. -->
+            <section class="profile-edit">
+                <h3>Cambiar mis datos de acceso</h3>
+                <form class="plan-form" data-edit-account>
+                    <p>
+                        <label for="nuevo_usuario">Nuevo usuario</label>
+                        <input id="nuevo_usuario" name="nuevo_usuario" type="text" autocomplete="username" required>
+                    </p>
+                    <p>
+                        <label for="nueva_contrasena">Nueva contraseña</label>
+                        <input id="nueva_contrasena" name="nueva_contrasena" type="password" autocomplete="new-password" minlength="1" required>
+                    </p>
+                    <p class="auth-message" data-edit-message role="status" aria-live="polite"></p>
+                    <button class="button" type="submit">Guardar datos</button>
+                </form>
+            </section>
+
+            <!-- Sector: actividades publicadas por el usuario. -->
+            <section class="profile-plans">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Mis publicaciones</p>
+                        <h3>Actividades que he publicado</h3>
+                    </div>
+                </div>
+                <div class="card-grid" data-profile-plans>
+                    <p class="empty-state" data-profile-plans-empty>No has publicado ninguna actividad.</p>
+                </div>
+            </section>
+
+            <div class="profile-actions">
+                <a class="button" href="{% url 'inicio' %}">Volver al inicio</a>
+                <button class="button button-danger" type="button" data-logout>Cerrar sesión</button>
+            </div>
+        </section>
+
+        <p class="empty-state" data-private-message role="status" aria-live="polite">
+            Comprueba tu sesión para acceder a esta zona.
+        </p>
+    </main>
+</body>
+</html>

@@ -7,14 +7,23 @@ from .views import PLANES_CREADOS
 
 
 class InicioViewTests(TestCase):
+    # Sector: pruebas de la página principal.
     def test_inicio_renders_template(self):
         response = self.client.get(reverse('inicio'))
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proyecto/inicio.html')
 
+    # Sector: prueba que la zona privada tenga su plantilla.
+    def test_private_profile_renders_template(self):
+        response = self.client.get(reverse('perfil'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'proyecto/perfil.html')
+
 
 class AuthFormTests(TestCase):
+    # Sector: pruebas de formularios de cuenta.
     def test_login_page_renders_login_fields(self):
         response = self.client.get(reverse('login'))
 
@@ -29,11 +38,13 @@ class AuthFormTests(TestCase):
 
 
 class ActividadViewTests(TestCase):
+    # Sector: pruebas de acceso al detalle de una actividad.
     def test_detalle_uses_id_to_find_actividad(self):
         response = self.client.get(reverse('detalle_actividad'), {'id': 1})
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Actividad 1')
+        self.assertContains(response, 'experiencia inolvidable')
 
     def test_detalle_returns_404_for_unknown_id(self):
         response = self.client.get(reverse('detalle_actividad'), {'id': 999})
@@ -42,6 +53,7 @@ class ActividadViewTests(TestCase):
 
 
 class PerfilModelTests(TestCase):
+    # Sector: prueba el dato básico del modelo perfil.
     def test_str_returns_nombre(self):
         persona = perfil.objects.create(
             nombre='Ana',
@@ -53,6 +65,7 @@ class PerfilModelTests(TestCase):
 
 
 class ActividadFormTests(TestCase):
+    # Sector: prueba los campos del formulario de actividades.
     def test_form_has_required_fields_and_datetime_widget(self):
         form = ActividadForm()
 
@@ -64,6 +77,7 @@ class ActividadFormTests(TestCase):
 
 
 class CrearActividadViewTests(TestCase):
+    # Sector: prueba la creación temporal de un plan.
     def setUp(self):
         PLANES_CREADOS.clear()
         self.addCleanup(PLANES_CREADOS.clear)

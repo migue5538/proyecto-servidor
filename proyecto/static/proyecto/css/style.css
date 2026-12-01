@@ -1,4 +1,5 @@
 :root {
+    /* Sector: variables de color usadas por toda la página. */
     color-scheme: light;
     --ink: #19364b;
     --muted: #647783;
@@ -13,10 +14,12 @@
 }
 
 * {
+    /* Sector: tamaño uniforme de todos los elementos. */
     box-sizing: border-box;
 }
 
 body {
+    /* Sector: fondo y tipografía general. */
     min-width: 320px;
     margin: 0;
     color: var(--ink);
@@ -48,6 +51,7 @@ textarea:focus-visible {
 }
 
 .hero {
+    /* Sector: cabecera grande de todas las páginas. */
     position: relative;
     overflow: hidden;
     padding: 2rem 1.5rem 3.5rem;
@@ -70,6 +74,7 @@ textarea:focus-visible {
 }
 
 .hero-inner {
+    /* Sector: contenido centrado dentro de la cabecera. */
     position: relative;
     z-index: 1;
     width: min(100%, 1080px);
@@ -77,6 +82,7 @@ textarea:focus-visible {
 }
 
 .brand {
+    /* Sector: nombre y logotipo de la aplicación. */
     display: inline-block;
     margin-bottom: 2.5rem;
     color: #ffffff;
@@ -137,6 +143,7 @@ textarea:focus-visible {
 }
 
 .page-container {
+    /* Sector: contenedor principal del contenido. */
     width: min(100% - 2.5rem, 1080px);
     margin: 2.5rem auto 4rem;
 }
@@ -170,6 +177,7 @@ textarea:focus-visible {
 }
 
 .card {
+    /* Sector: tarjeta base usada para actividades y formularios. */
     padding: 1.4rem;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -286,6 +294,7 @@ textarea:focus-visible {
 }
 
 .button {
+    /* Sector: botón principal reutilizado en toda la web. */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -344,6 +353,7 @@ textarea:focus-visible {
 .plan-form input,
 .plan-form select,
 .plan-form textarea {
+    /* Sector: campos básicos de los formularios. */
     display: block;
     width: 100%;
     min-height: 2.9rem;
@@ -381,6 +391,7 @@ textarea:focus-visible {
 }
 
 .auth-links {
+    /* Sector: enlaces de inicio de sesión y registro. */
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
@@ -406,6 +417,95 @@ textarea:focus-visible {
 .auth-switch {
     margin: 1.25rem 0 0;
     color: var(--muted);
+}
+
+.profile-card {
+    /* Sector: tarjeta principal del perfil privado. */
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.profile-header {
+    /* Sector: nombre y avatar del usuario. */
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-avatar {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    color: #ffffff;
+    background: var(--brand);
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.profile-header h2,
+.profile-header p {
+    margin: 0;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+}
+
+.profile-details div {
+    padding: 1rem;
+    background: #f7faf8;
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+}
+
+.profile-details dt {
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 750;
+    text-transform: uppercase;
+}
+
+.profile-details dd {
+    margin: 0.25rem 0 0;
+    font-weight: 750;
+}
+
+.profile-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.profile-edit {
+    margin: 1.5rem 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+}
+
+.profile-edit h3,
+.profile-plans h3 {
+    margin: 0 0 0.75rem;
+}
+
+.profile-plans {
+    margin: 1.5rem 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+}
+
+.button-danger {
+    background: #b74f43;
+}
+
+.button-danger:hover {
+    background: #943e35;
 }
 
 @media (max-width: 600px) {

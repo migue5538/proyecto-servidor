@@ -2,6 +2,7 @@ from django.db import models
 
 
 class perfil(models.Model):
+    # Sector: datos básicos del perfil de una persona.
     nombre = models.CharField(max_length=100)
     genero = models.CharField(max_length=100)
     anio_nacimiento = models.IntegerField()
@@ -11,6 +12,7 @@ class perfil(models.Model):
 
 
 class Actividad(models.Model):
+    # Sector: categorías disponibles para clasificar cada actividad.
     class Categoria(models.TextChoices):
         MUSICA = 'musica', 'Música'
         DEPORTE = 'deporte', 'Deporte'
@@ -19,6 +21,7 @@ class Actividad(models.Model):
         CULTURA = 'cultura', 'Cultura'
         OTROS = 'otros', 'Otros'
 
+    # Sector: información principal guardada para cada plan o actividad.
     titulo = models.CharField(max_length=200)
     categoria = models.CharField(max_length=20, choices=Categoria.choices)
     fecha_hora = models.DateTimeField()

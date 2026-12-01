@@ -1,20 +1,19 @@
 const USERS_KEY = 'plango_usuarios';
 const CURRENT_USER_KEY = 'plango_usuario_actual';
 
+// Sector: lee las cuentas guardadas en el navegador.
 function getUsers() {
+    // Sector: devuelve una lista vacía si todavía no existen cuentas.
     const storedUsers = localStorage.getItem(USERS_KEY);
     if (!storedUsers) {
         return [];
     }
 
-    const users = JSON.parse(storedUsers);
-    if (!Array.isArray(users)) {
-        throw new Error('Los datos de las cuentas no tienen un formato válido.');
-    }
-    return users;
+    return JSON.parse(storedUsers);
 }
 
 document.querySelectorAll('[data-auth-form]').forEach((form) => {
+    // Sector: procesa registro e inicio de sesión.
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const message = form.querySelector('[data-auth-message]');
@@ -25,9 +24,7 @@ document.querySelectorAll('[data-auth-form]').forEach((form) => {
             const usuario = formData.get('usuario').trim();
             const contrasena = formData.get('contrasena');
             const usuarios = getUsers();
-            const cuenta = usuarios.find(
-                (item) => item.usuario.toLowerCase() === usuario.toLowerCase()
-            );
+            const cuenta = usuarios.find(item => item.usuario === usuario);
 
             if (form.dataset.mode === 'registro') {
                 if (cuenta) {

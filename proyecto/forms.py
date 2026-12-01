@@ -4,6 +4,7 @@ from .models import Actividad
 
 
 class LoginForm(forms.Form):
+    # Sector: campos necesarios para iniciar sesión.
     usuario = forms.CharField(
         label='Usuario',
         max_length=100,
@@ -16,6 +17,7 @@ class LoginForm(forms.Form):
 
 
 class RegistroForm(forms.Form):
+    # Sector: campos necesarios para crear una cuenta.
     nombre = forms.CharField(label='Nombre', max_length=100)
     genero = forms.CharField(label='Género', max_length=100)
     anio_nacimiento = forms.IntegerField(label='Año de nacimiento')
@@ -31,6 +33,7 @@ class RegistroForm(forms.Form):
 
 
 class ActividadForm(forms.ModelForm):
+    # Sector: formato de fecha usado por el formulario.
     FORMATO_FECHA_HORA = '%Y-%m-%dT%H:%M'
 
     fecha_hora = forms.DateTimeField(
@@ -43,6 +46,7 @@ class ActividadForm(forms.ModelForm):
     )
 
     class Meta:
+        # Sector: vincula el formulario con el modelo Actividad.
         model = Actividad
         fields = ['titulo', 'categoria', 'fecha_hora', 'ubicacion', 'descripcion']
         labels = {

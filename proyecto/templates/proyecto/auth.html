@@ -9,6 +9,7 @@
     <script src="{% static 'proyecto/js/auth.js' %}" defer></script>
 </head>
 <body>
+    <!-- Sector: cabecera de inicio de sesión o registro. -->
     <header class="hero hero-compact">
         <div class="hero-inner">
             <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
@@ -20,6 +21,7 @@
         </div>
     </header>
 
+    <!-- Sector: formulario de cuenta y enlace alternativo. -->
     <main class="page-container page-container-narrow">
         <section class="card form-card auth-card">
             <form class="plan-form" method="post" data-auth-form data-mode="{{ modo }}">

@@ -6,8 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Añadir un plan</title>
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=2">
+    <script src="{% static 'proyecto/js/planes.js' %}" defer></script>
 </head>
 <body class="form-page">
+    <!-- Sector: cabecera del formulario para proponer un plan. -->
     <header class="hero hero-compact">
         <div class="hero-inner">
             <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
@@ -16,6 +18,7 @@
             <p class="hero-copy">Comparte una idea y encuentra gente con quien disfrutarla.</p>
         </div>
     </header>
+    <!-- Sector: campos del plan y acciones del formulario. -->
     <main class="page-container page-container-narrow">
         <section class="card form-card">
             <p class="form-intro">Cuéntanos los detalles para que otras personas puedan sumarse.</p>

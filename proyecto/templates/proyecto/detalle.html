@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=2">
 </head>
 <body class="detail-page">
+    <!-- Sector: cabecera y resumen de la actividad seleccionada. -->
     <header class="hero hero-compact">
         <div class="hero-inner">
             <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
@@ -15,10 +16,12 @@
             <h1>{{ actividad.nombre }}</h1>
         </div>
     </header>
+    <!-- Sector: detalle completo y regreso a la página principal. -->
     <main class="page-container page-container-narrow">
         <article class="card detail-card">
             <span class="badge rating-badge">★ {{ actividad.puntuacion }} / 5</span>
             <p class="card-description">{{ actividad.descripcion }}</p>
+            <p>{{ actividad.descripcion_grande }}</p>
             <a class="button back-link" href="{% url 'inicio' %}">Volver a las actividades</a>
         </article>
     </main>
