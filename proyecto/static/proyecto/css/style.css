@@ -124,6 +124,62 @@ textarea:focus-visible {
     font-size: 1.08rem;
 }
 
+.home-stats {
+    display: grid;
+    grid-template-columns: 180px minmax(280px, 1fr);
+    gap: 0.8rem;
+    max-width: 760px;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.home-stat-card {
+    display: flex;
+    min-height: 106px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem 1.2rem;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1rem;
+    box-shadow: 0 12px 28px rgba(9, 45, 52, 0.12);
+}
+
+.home-stat-categories {
+    justify-content: flex-start;
+}
+
+.home-stat-value {
+    color: var(--brand);
+    font-size: 2rem;
+    font-weight: 850;
+    line-height: 1;
+}
+
+.home-stat-label {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+}
+
+.category-chip {
+    padding: 0.28rem 0.65rem;
+    color: var(--brand-dark);
+    background: #e7f4ef;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
 .hero-compact {
     padding-bottom: 2.75rem;
 }
@@ -500,6 +556,32 @@ textarea:focus-visible {
     border-top: 1px solid var(--border);
 }
 
+.profile-favorites {
+    margin: 1.5rem 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+}
+
+.like-button {
+    width: fit-content;
+    margin-top: 1rem;
+    padding: 0.45rem 0.75rem;
+    color: var(--brand-dark);
+    background: #ffffff;
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+}
+
+.like-button:hover,
+.like-button.is-liked {
+    color: #ffffff;
+    background: var(--coral);
+    border-color: var(--coral);
+}
+
 .button-danger {
     background: #b74f43;
 }
@@ -509,6 +591,14 @@ textarea:focus-visible {
 }
 
 @media (max-width: 600px) {
+    .home-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .home-stat-card {
+        min-height: 92px;
+    }
+
     .hero {
         padding: 1.5rem 1.25rem 2.5rem;
         border-radius: 0 0 1.4rem 1.4rem;

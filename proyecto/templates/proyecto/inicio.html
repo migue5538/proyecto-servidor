@@ -8,15 +8,33 @@
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=3">
     <script src="{% static 'proyecto/js/account.js' %}" defer></script>
 </head>
-<body>
+<body data-home-page>
     <!-- Sector: cabecera principal con navegación de cuenta. -->
     <header class="hero">
         <div class="hero-inner">
             <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
             <p class="eyebrow">Ideas para disfrutar juntos</p>
             <h1>{{ titulo }}</h1>
+            <p class="hero-copy" data-user-greeting hidden></p>
+            <p class="hero-copy" data-guest-greeting>Bienvenido a Plan&Go. Descubre planes y encuentra nuevas experiencias.</p>
             <p class="hero-copy">{{ mensaje }}</p>
-            <a class="button" href="{% url 'crear_actividad' %}">Propón un plan <span aria-hidden="true">→</span></a>
+            <!-- Sector: resumen visual de planes y categorías disponibles. -->
+            <div class="home-stats" data-home-stats>
+                <article class="home-stat-card">
+                    <span class="home-stat-value">{{ numero_planes }}</span>
+                    <span class="home-stat-label">Planes publicados</span>
+                </article>
+                <article class="home-stat-card home-stat-categories">
+                    <span class="home-stat-value">{{ categorias_disponibles|length }}</span>
+                    <span class="home-stat-label">Categorías disponibles</span>
+                    <div class="category-list">
+                        {% for categoria in categorias_disponibles %}
+                            <span class="category-chip">{{ categoria }}</span>
+                        {% endfor %}
+                    </div>
+                </article>
+            </div>
+            <a class="button" href="{% url 'crear_actividad' %}" data-create-activity>Propón un plan <span aria-hidden="true">→</span></a>
             <nav class="auth-links" aria-label="Cuenta" data-account-links>
                 <a href="{% url 'login' %}">Iniciar sesión</a>
                 <a href="{% url 'registro' %}">Crear cuenta</a>
@@ -50,6 +68,9 @@
                         </div>
                         <h3>{{ actividad.nombre }}</h3>
                         <p class="card-description">{{ actividad.descripcion }}</p>
+                        <button class="like-button" type="button" data-like-activity data-activity-id="{{ actividad.id }}" data-activity-name="{{ actividad.nombre }}" data-activity-description="{{ actividad.descripcion }}" aria-label="Añadir {{ actividad.nombre }} a favoritos">
+                            <span aria-hidden="true">♥</span> Me gusta
+                        </button>
                         <a class="card-link" href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">Ver actividad <span aria-hidden="true">→</span></a>
                     </article>
                 {% empty %}
@@ -69,9 +90,9 @@
                     <p class="eyebrow">Compartidos por la comunidad</p>
                     <h2>Planes propuestos</h2>
                 </div>
-                <a class="card-link" href="{% url 'crear_actividad' %}">Añadir plan <span aria-hidden="true">→</span></a>
+                <a class="card-link" href="{% url 'crear_actividad' %}" data-create-activity>Añadir plan <span aria-hidden="true">→</span></a>
             </div>
-            <div class="card-grid">
+            <div class="card-grid" data-local-plans>
                 {% for plan in planes %}
                     <article class="card plan-card">
                         <span class="badge">{{ plan.get_categoria_display }}</span>
@@ -87,6 +108,9 @@
                             </div>
                         </dl>
                         <p class="card-description">{{ plan.descripcion }}</p>
+                        <button class="like-button" type="button" data-like-activity data-activity-id="plan-{{ forloop.counter }}" data-activity-name="{{ plan.titulo }}" data-activity-description="{{ plan.descripcion }}" aria-label="Añadir {{ plan.titulo }} a favoritos">
+                            <span aria-hidden="true">♥</span> Me gusta
+                        </button>
                     </article>
                 {% empty %}
                     <p class="empty-state">Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>

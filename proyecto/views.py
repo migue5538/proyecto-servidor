@@ -7,6 +7,7 @@ ACTIVIDADES = [
     {
         'id': 1,
         'nombre': 'Actividad 1',
+        'categoria': 'Música',
         'descripcion': 'Disfruta de música en directo.',
         'descripcion_grande': (
             'Vive una experiencia inolvidable escuchando música en directo junto a otras personas. '
@@ -18,6 +19,7 @@ ACTIVIDADES = [
     {
         'id': 2,
         'nombre': 'Actividad 2',
+        'categoria': 'Deporte',
         'descripcion': 'Haz deporte con otras personas.',
         'descripcion_grande': (
             'Participa en una actividad deportiva y mejora tu bienestar mientras conoces a gente '
@@ -29,6 +31,7 @@ ACTIVIDADES = [
     {
         'id': 3,
         'nombre': 'Actividad 3',
+        'categoria': 'Cultura',
         'descripcion': 'Visita un mercado local.',
         'descripcion_grande': (
             'Recorre un mercado local y descubre productos tradicionales, artesanía y puestos '
@@ -45,12 +48,22 @@ PLANES_CREADOS = []
 def inicio(request):
     # Sector: página principal y cálculo de la valoración media.
     media = sum(a['puntuacion'] for a in ACTIVIDADES) / len(ACTIVIDADES) if ACTIVIDADES else 0
+    categorias = {
+        actividad['categoria']
+        for actividad in ACTIVIDADES
+    }
+    categorias.update(
+        plan.get_categoria_display()
+        for plan in PLANES_CREADOS
+    )
     return render(request, 'proyecto/inicio.html', {
         'titulo': 'Bienvenido a mi proyecto',
         'mensaje': 'Elige una de las siguientes actividades:',
         'actividades': ACTIVIDADES,
         'planes': sorted(PLANES_CREADOS, key=lambda plan: plan.fecha_hora),
         'media': media,
+        'numero_planes': len(ACTIVIDADES) + len(PLANES_CREADOS),
+        'categorias_disponibles': sorted(categorias),
     })
 
 

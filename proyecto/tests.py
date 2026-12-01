@@ -14,6 +14,24 @@ class InicioViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proyecto/inicio.html')
 
+    # Sector: verifica el saludo y los enlaces públicos de creación.
+    def test_inicio_includes_registered_user_greeting_and_create_links(self):
+        response = self.client.get(reverse('inicio'))
+
+        self.assertContains(response, 'data-user-greeting')
+        self.assertContains(response, 'data-home-page')
+        self.assertContains(response, 'data-create-activity', count=2)
+        self.assertContains(response, 'data-guest-greeting')
+        self.assertContains(response, 'data-home-stats')
+        self.assertContains(response, 'Planes publicados')
+        self.assertContains(response, 'Categorías disponibles')
+
+    # Sector: verifica que las actividades puedan marcarse como favoritas.
+    def test_inicio_includes_like_button(self):
+        response = self.client.get(reverse('inicio'))
+
+        self.assertContains(response, 'data-like-activity')
+
     # Sector: prueba que la zona privada tenga su plantilla.
     def test_private_profile_renders_template(self):
         response = self.client.get(reverse('perfil'))

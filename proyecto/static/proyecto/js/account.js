@@ -1,6 +1,7 @@
 const USERS_KEY = 'plango_usuarios';
 const CURRENT_USER_KEY = 'plango_usuario_actual';
 const PLANES_KEY = 'plango_planes';
+const FAVORITOS_KEY = 'plango_favoritos';
 
 // Sector: busca la cuenta que está iniciada actualmente.
 function getCurrentUser() {
@@ -25,6 +26,130 @@ function logout() {
 }
 
 const currentUser = getCurrentUser();
+
+// Sector: muestra un saludo solo cuando existe una sesión iniciada.
+const homePage = document.querySelector('[data-home-page]');
+if (homePage && currentUser) {
+    const greeting = document.querySelector('[data-user-greeting]');
+    const guestGreeting = document.querySelector('[data-guest-greeting]');
+    if (greeting) {
+        greeting.textContent = `Hola, ${currentUser.usuario}.`;
+        greeting.hidden = false;
+    }
+    if (guestGreeting) {
+        guestGreeting.hidden = true;
+    }
+}
+
+// Sector: muestra en inicio los planes creados en localStorage.
+const localPlansContainer = document.querySelector('[data-local-plans]');
+if (homePage && localPlansContainer) {
+    let planes = [];
+    try {
+        planes = JSON.parse(localStorage.getItem(PLANES_KEY) || '[]');
+    } catch (error) {
+        planes = [];
+    }
+
+    const usuario = getCurrentUser();
+    planes.forEach((plan, index) => {
+        const article = document.createElement('article');
+        article.className = 'card plan-card';
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = plan.categoria;
+
+        const titulo = document.createElement('h3');
+        titulo.textContent = plan.titulo;
+
+        const details = document.createElement('dl');
+        details.className = 'plan-details';
+        details.innerHTML = `
+            <div><dt>Fecha y hora</dt><dd></dd></div>
+            <div><dt>Ubicación</dt><dd></dd></div>
+        `;
+        details.querySelectorAll('dd')[0].textContent = plan.fecha_hora;
+        details.querySelectorAll('dd')[1].textContent = plan.ubicacion;
+
+        const descripcion = document.createElement('p');
+        descripcion.className = 'card-description';
+        descripcion.textContent = plan.descripcion;
+
+        const like = document.createElement('button');
+        like.className = 'like-button';
+        like.type = 'button';
+        like.dataset.likeActivity = '';
+        like.dataset.activityId = `plan-local-${index}`;
+        like.dataset.activityName = plan.titulo;
+        like.dataset.activityDescription = plan.descripcion;
+        like.hidden = !usuario;
+        like.innerHTML = '<span aria-hidden="true">♥</span> Me gusta';
+
+        article.append(badge, titulo, details, descripcion, like);
+        localPlansContainer.appendChild(article);
+    });
+}
+
+// Sector: redirige al login cuando un visitante pulsa crear una actividad.
+document.querySelectorAll('[data-create-activity]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        if (!getCurrentUser()) {
+            event.preventDefault();
+            window.location.href = '/login/';
+        }
+    });
+});
+
+// Sector: añade o elimina una actividad de favoritos.
+document.querySelectorAll('[data-like-activity]').forEach((button) => {
+    const usuario = getCurrentUser();
+    if (!usuario) {
+        button.hidden = true;
+        return;
+    }
+
+    const activityId = button.dataset.activityId;
+    let favoritos = [];
+    try {
+        favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+    } catch (error) {
+        favoritos = [];
+    }
+
+    const isLiked = favoritos.some(item =>
+        item.usuario === usuario.usuario && item.id === activityId
+    );
+    button.classList.toggle('is-liked', isLiked);
+    button.textContent = isLiked ? '♥ Me gusta' : '♡ Me gusta';
+
+    button.addEventListener('click', () => {
+        let storedFavorites = [];
+        try {
+            storedFavorites = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+        } catch (error) {
+            storedFavorites = [];
+        }
+
+        const existingIndex = storedFavorites.findIndex(item =>
+            item.usuario === usuario.usuario && item.id === activityId
+        );
+
+        if (existingIndex >= 0) {
+            storedFavorites.splice(existingIndex, 1);
+        } else {
+            storedFavorites.push({
+                usuario: usuario.usuario,
+                id: activityId,
+                nombre: button.dataset.activityName,
+                descripcion: button.dataset.activityDescription,
+            });
+        }
+
+        localStorage.setItem(FAVORITOS_KEY, JSON.stringify(storedFavorites));
+        window.location.reload();
+    });
+});
 
 document.querySelectorAll('[data-account-links]').forEach((nav) => {
     // Sector: cambia los enlaces de cuenta según la sesión actual.
@@ -113,6 +238,43 @@ if (privateContent) {
 
             article.append(badge, titulo, details, descripcion);
             plansContainer.appendChild(article);
+        });
+
+        // Sector: muestra las actividades favoritas del usuario conectado.
+        const favoritesContainer = document.querySelector('[data-profile-favorites]');
+        const favoritesEmpty = document.querySelector('[data-profile-favorites-empty]');
+        let favoritos = [];
+        try {
+            favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+        } catch (error) {
+            favoritos = [];
+        }
+        const misFavoritos = favoritos.filter(item =>
+            item.usuario === currentUser.usuario
+        );
+
+        if (misFavoritos.length > 0 && favoritesEmpty) {
+            favoritesEmpty.remove();
+        }
+
+        misFavoritos.forEach((favorite) => {
+            const article = document.createElement('article');
+            article.className = 'card activity-card';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = favorite.nombre;
+
+            const descripcion = document.createElement('p');
+            descripcion.className = 'card-description';
+            descripcion.textContent = favorite.descripcion;
+
+            const enlace = document.createElement('a');
+            enlace.className = 'card-link';
+            enlace.href = `/actividad?id=${favorite.id}`;
+            enlace.textContent = 'Ver actividad →';
+
+            article.append(titulo, descripcion, enlace);
+            favoritesContainer.appendChild(article);
         });
 
         privateContent.hidden = false;
