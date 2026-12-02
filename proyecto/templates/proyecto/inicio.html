@@ -94,13 +94,13 @@
             </div>
             <div class="card-grid" data-local-plans>
                 {% for plan in planes %}
-                    <article class="card plan-card">
+                    <article class="card plan-card" data-server-plan>
                         <span class="badge">{{ plan.get_categoria_display }}</span>
                         <h3>{{ plan.titulo }}</h3>
                         <dl class="plan-details">
                             <div>
-                                <dt>Fecha y hora</dt>
-                                <dd>{{ plan.fecha_hora|date:"d/m/Y H:i" }}</dd>
+                                <dt>Hora</dt>
+                                <dd>{{ plan.fecha_hora|time:"H:i" }}</dd>
                             </div>
                             <div>
                                 <dt>Ubicación</dt>
@@ -108,12 +108,13 @@
                             </div>
                         </dl>
                         <p class="card-description">{{ plan.descripcion }}</p>
-                        <button class="like-button" type="button" data-like-activity data-activity-id="plan-{{ forloop.counter }}" data-activity-name="{{ plan.titulo }}" data-activity-description="{{ plan.descripcion }}" aria-label="Añadir {{ plan.titulo }} a favoritos">
+                        <button class="like-button" type="button" data-like-activity data-activity-id="plan-{{ forloop.counter|add:3 }}" data-activity-name="{{ plan.titulo }}" data-activity-description="{{ plan.descripcion }}" aria-label="Añadir {{ plan.titulo }} a favoritos">
                             <span aria-hidden="true">♥</span> Me gusta
                         </button>
+                        <a class="card-link" href="{% url 'detalle_plan' forloop.counter|add:3 %}">Ver plan <span aria-hidden="true">→</span></a>
                     </article>
                 {% empty %}
-                    <p class="empty-state">Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>
+                    <p class="empty-state" data-local-plans-empty>Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>
                 {% endfor %}
             </div>
         </section>

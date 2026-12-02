@@ -45,20 +45,28 @@
                 </div>
             </dl>
 
-            <!-- Sector: cambiar usuario y contraseña. -->
+            <!-- Sector: cambiar el nombre de usuario. -->
             <section class="profile-edit">
-                <h3>Cambiar mis datos de acceso</h3>
-                <form class="plan-form" data-edit-account>
+                <h3>Cambiar mi usuario</h3>
+                <form class="plan-form" data-edit-username>
                     <p>
                         <label for="nuevo_usuario">Nuevo usuario</label>
                         <input id="nuevo_usuario" name="nuevo_usuario" type="text" autocomplete="username" required>
                     </p>
+                    <p class="auth-message" data-edit-username-message role="status" aria-live="polite"></p>
+                    <button class="button" type="submit">Guardar usuario</button>
+                </form>
+            </section>
+
+            <section class="profile-edit">
+                <h3>Cambiar mi contraseña</h3>
+                <form class="plan-form" data-edit-password>
                     <p>
                         <label for="nueva_contrasena">Nueva contraseña</label>
                         <input id="nueva_contrasena" name="nueva_contrasena" type="password" autocomplete="new-password" minlength="1" required>
                     </p>
-                    <p class="auth-message" data-edit-message role="status" aria-live="polite"></p>
-                    <button class="button" type="submit">Guardar datos</button>
+                    <p class="auth-message" data-edit-password-message role="status" aria-live="polite"></p>
+                    <button class="button" type="submit">Guardar contraseña</button>
                 </form>
             </section>
 

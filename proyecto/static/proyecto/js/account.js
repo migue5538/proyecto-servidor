@@ -19,6 +19,78 @@ function getCurrentUser() {
     }
 }
 
+function normalizePlanIds(planes) {
+    let nextId = planes.reduce((maxId, plan) =>
+        Number.isInteger(plan.id) && plan.id > maxId ? plan.id : maxId, 3
+    );
+    const migratedIds = new Map();
+    planes.forEach((plan) => {
+        if (!plan.descripcion_larga) {
+            plan.descripcion_larga = plan.descripcion || '';
+        }
+        if (typeof plan.fecha_hora === 'string') {
+            plan.fecha_hora = plan.fecha_hora.includes('T')
+                ? plan.fecha_hora.split('T')[1].slice(0, 5)
+                : plan.fecha_hora.slice(0, 5);
+        }
+        if (!Number.isInteger(plan.id) || plan.id <= 3) {
+            const previousId = plan.id;
+            nextId += 1;
+            plan.id = nextId;
+            if (Number.isInteger(previousId)) {
+                migratedIds.set(previousId, plan.id);
+            }
+        }
+    });
+
+    if (migratedIds.size > 0) {
+        let favoritos = [];
+        try {
+            favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+        } catch (error) {
+            console.error('No se pudieron migrar los favoritos de los planes.', error);
+            return;
+        }
+        favoritos.forEach((favorito) => {
+            const match = /^plan-(\d+)$/.exec(favorito.id);
+            if (match && migratedIds.has(Number(match[1]))) {
+                favorito.id = `plan-${migratedIds.get(Number(match[1]))}`;
+            }
+        });
+        localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos));
+    }
+}
+
+function deletePlan(planId, usuario) {
+    let planes = [];
+    try {
+        planes = JSON.parse(localStorage.getItem(PLANES_KEY) || '[]');
+    } catch (error) {
+        return;
+    }
+
+    const planIndex = planes.findIndex(plan =>
+        plan.id === planId && plan.usuario === usuario
+    );
+    if (planIndex < 0) {
+        return;
+    }
+
+    planes.splice(planIndex, 1);
+    localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
+
+    let favoritos = [];
+    try {
+        favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+    } catch (error) {
+        favoritos = [];
+    }
+    localStorage.setItem(
+        FAVORITOS_KEY,
+        JSON.stringify(favoritos.filter(favorito => favorito.id !== `plan-${planId}`))
+    );
+}
+
 function logout() {
     // Sector: elimina la sesión y vuelve al login.
     localStorage.removeItem(CURRENT_USER_KEY);
@@ -50,9 +122,24 @@ if (homePage && localPlansContainer) {
     } catch (error) {
         planes = [];
     }
+    normalizePlanIds(planes);
+    localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
+
+    localPlansContainer.querySelectorAll('[data-server-plan]').forEach((article) => {
+        article.remove();
+    });
+    const emptyPlansMessage = localPlansContainer.querySelector('[data-local-plans-empty]');
+    if (planes.length && emptyPlansMessage) {
+        emptyPlansMessage.remove();
+    } else if (!planes.length && !emptyPlansMessage) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'empty-state';
+        emptyMessage.textContent = 'Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!';
+        localPlansContainer.appendChild(emptyMessage);
+    }
 
     const usuario = getCurrentUser();
-    planes.forEach((plan, index) => {
+    planes.forEach((plan) => {
         const article = document.createElement('article');
         article.className = 'card plan-card';
 
@@ -66,7 +153,7 @@ if (homePage && localPlansContainer) {
         const details = document.createElement('dl');
         details.className = 'plan-details';
         details.innerHTML = `
-            <div><dt>Fecha y hora</dt><dd></dd></div>
+            <div><dt>Hora</dt><dd></dd></div>
             <div><dt>Ubicación</dt><dd></dd></div>
         `;
         details.querySelectorAll('dd')[0].textContent = plan.fecha_hora;
@@ -80,13 +167,18 @@ if (homePage && localPlansContainer) {
         like.className = 'like-button';
         like.type = 'button';
         like.dataset.likeActivity = '';
-        like.dataset.activityId = `plan-local-${index}`;
+        like.dataset.activityId = `plan-${plan.id}`;
         like.dataset.activityName = plan.titulo;
         like.dataset.activityDescription = plan.descripcion;
         like.hidden = !usuario;
         like.innerHTML = '<span aria-hidden="true">♥</span> Me gusta';
 
-        article.append(badge, titulo, details, descripcion, like);
+        const enlace = document.createElement('a');
+        enlace.className = 'card-link';
+        enlace.href = `/plan/${plan.id}/`;
+        enlace.textContent = 'Ver plan →';
+
+        article.append(badge, titulo, details, descripcion, like, enlace);
         localPlansContainer.appendChild(article);
     });
 }
@@ -206,6 +298,8 @@ if (privateContent) {
         } catch (error) {
             planes = [];
         }
+        normalizePlanIds(planes);
+        localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
         const misPlanes = planes.filter(plan => plan.usuario === currentUser.usuario);
 
         if (misPlanes.length > 0 && emptyMessage) {
@@ -226,7 +320,7 @@ if (privateContent) {
             const details = document.createElement('dl');
             details.className = 'plan-details';
             details.innerHTML = `
-                <div><dt>Fecha y hora</dt><dd></dd></div>
+                <div><dt>Hora</dt><dd></dd></div>
                 <div><dt>Ubicación</dt><dd></dd></div>
             `;
             details.querySelectorAll('dd')[0].textContent = plan.fecha_hora;
@@ -236,7 +330,18 @@ if (privateContent) {
             descripcion.className = 'card-description';
             descripcion.textContent = plan.descripcion;
 
-            article.append(badge, titulo, details, descripcion);
+            const enlace = document.createElement('a');
+            enlace.className = 'card-link';
+            enlace.href = `/plan/${plan.id}/`;
+            enlace.textContent = 'Ver plan →';
+
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'button button-danger delete-plan-button';
+            deleteButton.type = 'button';
+            deleteButton.dataset.deletePlan = String(plan.id);
+            deleteButton.textContent = 'Borrar actividad';
+
+            article.append(badge, titulo, details, descripcion, enlace, deleteButton);
             plansContainer.appendChild(article);
         });
 
@@ -288,8 +393,8 @@ document.querySelectorAll('[data-logout]').forEach((button) => {
     button.addEventListener('click', logout);
 });
 
-// Sector: actualiza el usuario y la contraseña en localStorage.
-document.querySelectorAll('[data-edit-account]').forEach((form) => {
+// Sector: actualiza solo el usuario en localStorage.
+document.querySelectorAll('[data-edit-username]').forEach((form) => {
     form.addEventListener('submit', (event) => {
         event.preventDefault();
 
@@ -300,11 +405,10 @@ document.querySelectorAll('[data-edit-account]').forEach((form) => {
 
         const usuarioActual = currentUser.usuario;
         const nuevoUsuario = form.querySelector('[name="nuevo_usuario"]').value.trim();
-        const nuevaContrasena = form.querySelector('[name="nueva_contrasena"]').value;
-        const message = form.querySelector('[data-edit-message]');
+        const message = form.querySelector('[data-edit-username-message]');
 
-        if (!nuevoUsuario || !nuevaContrasena) {
-            message.textContent = 'Completa el usuario y la contraseña.';
+        if (!nuevoUsuario) {
+            message.textContent = 'Escribe un usuario.';
             return;
         }
 
@@ -322,7 +426,6 @@ document.querySelectorAll('[data-edit-account]').forEach((form) => {
 
             const cuenta = users.find(user => user.usuario === usuarioActual);
             cuenta.usuario = nuevoUsuario;
-            cuenta.contrasena = nuevaContrasena;
             localStorage.setItem(USERS_KEY, JSON.stringify(users));
             localStorage.setItem(CURRENT_USER_KEY, nuevoUsuario);
 
@@ -334,10 +437,65 @@ document.querySelectorAll('[data-edit-account]').forEach((form) => {
             });
             localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
 
-            message.textContent = 'Datos actualizados correctamente.';
+            const favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+            favoritos.forEach((favorito) => {
+                if (favorito.usuario === usuarioActual) {
+                    favorito.usuario = nuevoUsuario;
+                }
+            });
+            localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos));
+
+            message.textContent = 'Usuario actualizado correctamente.';
             window.location.reload();
         } catch (error) {
-            message.textContent = 'No se pudieron actualizar los datos.';
+            message.textContent = 'No se pudo actualizar el usuario.';
         }
+    });
+});
+
+// Sector: actualiza solo la contraseña en localStorage.
+document.querySelectorAll('[data-edit-password]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        if (!currentUser) {
+            window.location.replace('/login/');
+            return;
+        }
+
+        const nuevaContrasena = form.querySelector('[name="nueva_contrasena"]').value;
+        const message = form.querySelector('[data-edit-password-message]');
+        if (!nuevaContrasena) {
+            message.textContent = 'Escribe una contraseña.';
+            return;
+        }
+
+        try {
+            const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            const cuenta = users.find(user => user.usuario === currentUser.usuario);
+            cuenta.contrasena = nuevaContrasena;
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+            message.textContent = 'Contraseña actualizada correctamente.';
+            form.reset();
+        } catch (error) {
+            message.textContent = 'No se pudo actualizar la contraseña.';
+        }
+    });
+});
+
+// Sector: borra una actividad publicada por el usuario conectado.
+document.querySelectorAll('[data-delete-plan]').forEach((button) => {
+    button.addEventListener('click', () => {
+        if (!currentUser) {
+            return;
+        }
+
+        if (!window.confirm('¿Seguro que quieres borrar esta actividad? Esta acción no se puede deshacer.')) {
+            return;
+        }
+
+        deletePlan(Number(button.dataset.deletePlan), currentUser.usuario);
+        window.location.reload();
     });
 });

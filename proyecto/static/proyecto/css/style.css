@@ -590,6 +590,11 @@ textarea:focus-visible {
     background: #943e35;
 }
 
+.delete-plan-button {
+    align-self: flex-end;
+    margin-top: 1rem;
+}
+
 @media (max-width: 600px) {
     .home-stats {
         grid-template-columns: 1fr;

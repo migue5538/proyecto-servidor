@@ -32,27 +32,30 @@ class RegistroForm(forms.Form):
     )
 
 
-class ActividadForm(forms.ModelForm):
-    # Sector: formato de fecha usado por el formulario.
-    FORMATO_FECHA_HORA = '%Y-%m-%dT%H:%M'
+class ActividadForm(forms.Form):
+    # Sector: formato de hora usado por el formulario.
+    FORMATO_HORA = '%H:%M'
 
-    fecha_hora = forms.DateTimeField(
-        label='Fecha y hora de celebración',
-        input_formats=[FORMATO_FECHA_HORA],
-        widget=forms.DateTimeInput(
-            attrs={'type': 'datetime-local'},
-            format=FORMATO_FECHA_HORA,
+    titulo = forms.CharField(label='Título del plan', max_length=200)
+    categoria = forms.ChoiceField(
+        label='Categoría o temática',
+        choices=Actividad.Categoria.choices,
+    )
+    fecha_hora = forms.TimeField(
+        label='Hora',
+        input_formats=[FORMATO_HORA],
+        widget=forms.TimeInput(
+            attrs={'type': 'time'},
+            format=FORMATO_HORA,
         ),
     )
-
-    class Meta:
-        # Sector: vincula el formulario con el modelo Actividad.
-        model = Actividad
-        fields = ['titulo', 'categoria', 'fecha_hora', 'ubicacion', 'descripcion']
-        labels = {
-            'titulo': 'Título del plan',
-            'categoria': 'Categoría o temática',
-            'ubicacion': 'Ubicación',
-            'descripcion': 'Descripción del plan',
-        }
-        widgets = {'descripcion': forms.Textarea(attrs={'rows': 5})}
+    ubicacion = forms.CharField(label='Ubicación', max_length=255)
+    descripcion = forms.CharField(
+        label='Descripción corta',
+        max_length=200,
+        widget=forms.Textarea(attrs={'rows': 3, 'maxlength': 200}),
+    )
+    descripcion_larga = forms.CharField(
+        label='Descripción larga',
+        widget=forms.Textarea(attrs={'rows': 5}),
+    )

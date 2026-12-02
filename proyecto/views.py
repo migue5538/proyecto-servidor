@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 from django.http import Http404
 from django.shortcuts import redirect, render
 
 from .forms import ActividadForm, LoginForm, RegistroForm
+from .models import Actividad
 
 ACTIVIDADES = [
     {
@@ -43,6 +46,11 @@ ACTIVIDADES = [
 ]
 
 PLANES_CREADOS = []
+
+
+class Plan(SimpleNamespace):
+    def get_categoria_display(self):
+        return Actividad.Categoria(self.categoria).label
 
 
 def inicio(request):
@@ -99,11 +107,16 @@ def detalle_actividad(request):
     return render(request, 'proyecto/detalle.html', {'actividad': actividad})
 
 
+def detalle_plan(request, plan_id):
+    # Sector: entrega el detalle que se completa con el plan guardado en el navegador.
+    return render(request, 'proyecto/detalle_plan.html', {'plan_id': plan_id})
+
+
 def crear_actividad(request):
     # Sector: valida y crea temporalmente un nuevo plan.
     form = ActividadForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
-        PLANES_CREADOS.append(form.save(commit=False))
+        PLANES_CREADOS.append(Plan(**form.cleaned_data))
         return redirect('inicio')
 
     return render(request, 'proyecto/crear_actividad.html', {'form': form})

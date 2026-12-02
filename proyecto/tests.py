@@ -38,6 +38,8 @@ class InicioViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proyecto/perfil.html')
+        self.assertContains(response, 'data-edit-username')
+        self.assertContains(response, 'data-edit-password')
 
 
 class AuthFormTests(TestCase):
@@ -70,6 +72,15 @@ class ActividadViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+class PlanViewTests(TestCase):
+    def test_detalle_plan_renders_template_with_plan_id(self):
+        response = self.client.get(reverse('detalle_plan', args=[1]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'proyecto/detalle_plan.html')
+        self.assertContains(response, 'data-plan-id="1"')
+
+
 class PerfilModelTests(TestCase):
     # Sector: prueba el dato básico del modelo perfil.
     def test_str_returns_nombre(self):
@@ -84,14 +95,35 @@ class PerfilModelTests(TestCase):
 
 class ActividadFormTests(TestCase):
     # Sector: prueba los campos del formulario de actividades.
-    def test_form_has_required_fields_and_datetime_widget(self):
+    def test_form_has_short_and_long_descriptions_and_time_widget(self):
         form = ActividadForm()
 
         self.assertEqual(
             list(form.fields),
-            ['titulo', 'categoria', 'fecha_hora', 'ubicacion', 'descripcion'],
+            [
+                'titulo',
+                'categoria',
+                'fecha_hora',
+                'ubicacion',
+                'descripcion',
+                'descripcion_larga',
+            ],
         )
-        self.assertEqual(form.fields['fecha_hora'].widget.input_type, 'datetime-local')
+        self.assertEqual(form.fields['fecha_hora'].widget.input_type, 'time')
+        self.assertEqual(form.fields['descripcion'].max_length, 200)
+
+    def test_short_description_cannot_exceed_200_characters(self):
+        form = ActividadForm(data={
+            'titulo': 'Concierto',
+            'categoria': Actividad.Categoria.MUSICA,
+            'fecha_hora': '19:30',
+            'ubicacion': 'Centro',
+            'descripcion': 'x' * 201,
+            'descripcion_larga': 'Descripción completa.',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('descripcion', form.errors)
 
 
 class CrearActividadViewTests(TestCase):
@@ -111,9 +143,10 @@ class CrearActividadViewTests(TestCase):
             {
                 'titulo': 'Concierto',
                 'categoria': Actividad.Categoria.MUSICA,
-                'fecha_hora': '2026-12-01T19:30',
+                'fecha_hora': '19:30',
                 'ubicacion': 'Centro',
-                'descripcion': 'Música en directo',
+                'descripcion': 'Música en directo.',
+                'descripcion_larga': 'Música en directo para compartir.',
             },
         )
 
@@ -123,4 +156,4 @@ class CrearActividadViewTests(TestCase):
         response = self.client.get(reverse('inicio'))
         self.assertContains(response, 'Concierto')
         self.assertContains(response, 'Centro')
-        self.assertContains(response, 'Música en directo')
+        self.assertContains(response, 'Música en directo.')

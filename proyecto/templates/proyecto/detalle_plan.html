@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del plan</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=2">
+    <script src="{% static 'proyecto/js/detalle_plan.js' %}" defer></script>
+</head>
+<body class="detail-page" data-plan-id="{{ plan_id }}">
+    <header class="hero hero-compact">
+        <div class="hero-inner">
+            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Plan</p>
+            <h1 data-plan-title>Detalle del plan</h1>
+        </div>
+    </header>
+    <main class="page-container page-container-narrow">
+        <article class="card detail-card" data-plan-details hidden>
+            <span class="badge" data-plan-category></span>
+            <dl class="plan-details">
+                <div>
+                    <dt>Hora</dt>
+                    <dd data-plan-time></dd>
+                </div>
+                <div>
+                    <dt>Ubicación</dt>
+                    <dd data-plan-location></dd>
+                </div>
+            </dl>
+            <p class="card-description" data-plan-short-description></p>
+            <p data-plan-long-description></p>
+            <a class="button back-link" href="{% url 'inicio' %}">Volver a los planes</a>
+        </article>
+        <p class="empty-state" data-plan-not-found hidden>Este plan no está disponible en este navegador.</p>
+    </main>
+</body>
+</html>
