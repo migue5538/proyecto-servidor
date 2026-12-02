@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Añadir un plan</title>
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=2">
-    <script src="{% static 'proyecto/js/planes.js' %}" defer></script>
+    <script src="{% static 'proyecto/js/account.js' %}?v=6" defer></script>
 </head>
 <body class="form-page">
     <!-- Sector: cabecera del formulario para proponer un plan. -->
@@ -22,8 +22,9 @@
     <main class="page-container page-container-narrow">
         <section class="card form-card">
             <p class="form-intro">Cuéntanos los detalles para que otras personas puedan sumarse.</p>
-            <form class="plan-form" method="post">
+            <form class="plan-form" method="post" data-create-plan>
                 {% csrf_token %}
+                <p class="auth-message" data-plan-message role="status" aria-live="polite"></p>
                 {{ form.as_p }}
                 <div class="form-actions">
                     <button class="button" type="submit">Guardar plan <span aria-hidden="true">→</span></button>

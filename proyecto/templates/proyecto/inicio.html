@@ -5,14 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=3">
-    <script src="{% static 'proyecto/js/account.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=5">
+    <script src="{% static 'proyecto/js/account.js' %}?v=6" defer></script>
 </head>
 <body data-home-page>
     <!-- Sector: cabecera principal con navegación de cuenta. -->
     <header class="hero">
         <div class="hero-inner">
-            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <div class="hero-topbar">
+                <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+                <a class="hero-topbar-link" href="{% url 'categorias' %}">Categorías</a>
+                <nav class="auth-links" aria-label="Cuenta" data-account-links>
+                    <a href="{% url 'login' %}">Iniciar sesión</a>
+                    <a href="{% url 'registro' %}">Crear cuenta</a>
+                </nav>
+            </div>
             <p class="eyebrow">Ideas para disfrutar juntos</p>
             <h1>{{ titulo }}</h1>
             <p class="hero-copy" data-user-greeting hidden></p>
@@ -21,13 +28,13 @@
             <!-- Sector: resumen visual de planes y categorías disponibles. -->
             <div class="home-stats" data-home-stats>
                 <article class="home-stat-card">
-                    <span class="home-stat-value">{{ numero_planes }}</span>
+                    <span class="home-stat-value" data-home-plan-count data-static-count="{{ numero_planes }}">{{ numero_planes }}</span>
                     <span class="home-stat-label">Planes publicados</span>
                 </article>
                 <article class="home-stat-card home-stat-categories">
-                    <span class="home-stat-value">{{ categorias_disponibles|length }}</span>
+                    <span class="home-stat-value" data-home-category-count>{{ categorias_disponibles|length }}</span>
                     <span class="home-stat-label">Categorías disponibles</span>
-                    <div class="category-list">
+                    <div class="category-list" data-home-category-list>
                         {% for categoria in categorias_disponibles %}
                             <span class="category-chip">{{ categoria }}</span>
                         {% endfor %}
@@ -35,10 +42,6 @@
                 </article>
             </div>
             <a class="button" href="{% url 'crear_actividad' %}" data-create-activity>Propón un plan <span aria-hidden="true">→</span></a>
-            <nav class="auth-links" aria-label="Cuenta" data-account-links>
-                <a href="{% url 'login' %}">Iniciar sesión</a>
-                <a href="{% url 'registro' %}">Crear cuenta</a>
-            </nav>
         </div>
     </header>
 
@@ -93,29 +96,7 @@
                 <a class="card-link" href="{% url 'crear_actividad' %}" data-create-activity>Añadir plan <span aria-hidden="true">→</span></a>
             </div>
             <div class="card-grid" data-local-plans>
-                {% for plan in planes %}
-                    <article class="card plan-card" data-server-plan>
-                        <span class="badge">{{ plan.get_categoria_display }}</span>
-                        <h3>{{ plan.titulo }}</h3>
-                        <dl class="plan-details">
-                            <div>
-                                <dt>Hora</dt>
-                                <dd>{{ plan.fecha_hora|time:"H:i" }}</dd>
-                            </div>
-                            <div>
-                                <dt>Ubicación</dt>
-                                <dd>{{ plan.ubicacion }}</dd>
-                            </div>
-                        </dl>
-                        <p class="card-description">{{ plan.descripcion }}</p>
-                        <button class="like-button" type="button" data-like-activity data-activity-id="plan-{{ forloop.counter|add:3 }}" data-activity-name="{{ plan.titulo }}" data-activity-description="{{ plan.descripcion }}" aria-label="Añadir {{ plan.titulo }} a favoritos">
-                            <span aria-hidden="true">♥</span> Me gusta
-                        </button>
-                        <a class="card-link" href="{% url 'detalle_plan' forloop.counter|add:3 %}">Ver plan <span aria-hidden="true">→</span></a>
-                    </article>
-                {% empty %}
-                    <p class="empty-state" data-local-plans-empty>Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>
-                {% endfor %}
+                <p class="empty-state" data-local-plans-empty>Aún no hay planes propuestos. ¡Sé la primera persona en compartir uno!</p>
             </div>
         </section>
     </main>

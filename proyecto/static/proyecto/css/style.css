@@ -81,6 +81,53 @@ textarea:focus-visible {
     margin: 0 auto;
 }
 
+.hero-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.hero-topbar .brand {
+    margin-bottom: 0;
+}
+
+.hero-topbar .auth-links {
+    justify-content: flex-end;
+    margin-top: 0;
+}
+
+.hero-topbar-link {
+    color: #ffffff;
+}
+
+.account-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.account-avatar {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    overflow: hidden;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.account-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .brand {
     /* Sector: nombre y logotipo de la aplicación. */
     display: inline-block;
@@ -490,15 +537,47 @@ textarea:focus-visible {
 }
 
 .profile-avatar {
+    position: relative;
     display: grid;
     width: 4rem;
     height: 4rem;
+    flex: 0 0 4rem;
     place-items: center;
     color: #ffffff;
     background: var(--brand);
     border-radius: 50%;
     font-size: 1.5rem;
     font-weight: 800;
+    overflow: hidden;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-photo-button {
+    min-height: 2rem;
+    margin-top: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.profile-photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.profile-photo-message {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
 }
 
 .profile-header h2,
@@ -592,10 +671,22 @@ textarea:focus-visible {
 
 .delete-plan-button {
     align-self: flex-end;
+    margin-left: auto;
     margin-top: 1rem;
 }
 
 @media (max-width: 600px) {
+    .hero-topbar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .hero-topbar .auth-links {
+        gap: 0.65rem;
+        font-size: 0.9rem;
+    }
+
     .home-stats {
         grid-template-columns: 1fr;
     }

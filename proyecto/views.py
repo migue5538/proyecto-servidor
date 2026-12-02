@@ -1,7 +1,5 @@
-from types import SimpleNamespace
-
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import render
 
 from .forms import ActividadForm, LoginForm, RegistroForm
 from .models import Actividad
@@ -45,33 +43,35 @@ ACTIVIDADES = [
     },
 ]
 
-PLANES_CREADOS = []
-
-
-class Plan(SimpleNamespace):
-    def get_categoria_display(self):
-        return Actividad.Categoria(self.categoria).label
-
-
 def inicio(request):
     # Sector: página principal y cálculo de la valoración media.
     media = sum(a['puntuacion'] for a in ACTIVIDADES) / len(ACTIVIDADES) if ACTIVIDADES else 0
-    categorias = {
-        actividad['categoria']
-        for actividad in ACTIVIDADES
-    }
-    categorias.update(
-        plan.get_categoria_display()
-        for plan in PLANES_CREADOS
-    )
+    categorias = {actividad['categoria'] for actividad in ACTIVIDADES}
     return render(request, 'proyecto/inicio.html', {
         'titulo': 'Bienvenido a mi proyecto',
         'mensaje': 'Elige una de las siguientes actividades:',
         'actividades': ACTIVIDADES,
-        'planes': sorted(PLANES_CREADOS, key=lambda plan: plan.fecha_hora),
         'media': media,
-        'numero_planes': len(ACTIVIDADES) + len(PLANES_CREADOS),
+        'numero_planes': len(ACTIVIDADES),
         'categorias_disponibles': sorted(categorias),
+    })
+
+
+def categorias(request):
+    categorias_disponibles = [
+        {
+            'slug': valor,
+            'nombre': nombre,
+            'actividades': [
+                actividad
+                for actividad in ACTIVIDADES
+                if actividad['categoria'] == nombre
+            ],
+        }
+        for valor, nombre in Actividad.Categoria.choices
+    ]
+    return render(request, 'proyecto/categorias.html', {
+        'categorias': categorias_disponibles,
     })
 
 
@@ -113,10 +113,12 @@ def detalle_plan(request, plan_id):
 
 
 def crear_actividad(request):
-    # Sector: valida y crea temporalmente un nuevo plan.
+    # Sector: los planes se guardan en el navegador, no en el servidor.
     form = ActividadForm(request.POST if request.method == 'POST' else None)
-    if form.is_valid():
-        PLANES_CREADOS.append(Plan(**form.cleaned_data))
-        return redirect('inicio')
+    if request.method == 'POST':
+        form.add_error(
+            None,
+            'Los planes se guardan en este navegador; activa JavaScript para crearlos.',
+        )
 
     return render(request, 'proyecto/crear_actividad.html', {'form': form})

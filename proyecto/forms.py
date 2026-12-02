@@ -19,7 +19,13 @@ class LoginForm(forms.Form):
 class RegistroForm(forms.Form):
     # Sector: campos necesarios para crear una cuenta.
     nombre = forms.CharField(label='Nombre', max_length=100)
-    genero = forms.CharField(label='Género', max_length=100)
+    genero = forms.ChoiceField(
+        label='Género',
+        choices=[
+            ('Femenino', 'Femenino'),
+            ('Masculino', 'Masculino'),
+        ],
+    )
     anio_nacimiento = forms.IntegerField(label='Año de nacimiento')
     usuario = forms.CharField(
         label='Usuario',

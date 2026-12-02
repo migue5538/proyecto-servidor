@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi zona privada - Plan&Go</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=3">
-    <script src="{% static 'proyecto/js/account.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=5">
+    <script src="{% static 'proyecto/js/account.js' %}?v=6" defer></script>
 </head>
 <body>
     <!-- Sector: cabecera de la zona privada. -->
@@ -23,10 +23,16 @@
     <main class="page-container page-container-narrow">
         <section class="card profile-card" data-private-content hidden>
             <div class="profile-header">
-                <div class="profile-avatar" data-profile-initial aria-hidden="true">P</div>
+                <div class="profile-avatar">
+                    <img data-profile-photo alt="" hidden>
+                    <span data-profile-initial aria-hidden="true">P</span>
+                </div>
                 <div>
                     <h2 data-profile-name>Usuario</h2>
                     <p data-profile-username class="card-description"></p>
+                    <label class="button profile-photo-button" for="profile-photo-input">Cambiar foto</label>
+                    <input id="profile-photo-input" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" data-profile-photo-input>
+                    <p class="profile-photo-message" data-profile-photo-message role="status" aria-live="polite"></p>
                 </div>
             </div>
 
@@ -99,7 +105,9 @@
             <div class="profile-actions">
                 <a class="button" href="{% url 'inicio' %}">Volver al inicio</a>
                 <button class="button button-danger" type="button" data-logout>Cerrar sesión</button>
+                <button class="button button-danger" type="button" data-delete-account>Eliminar cuenta</button>
             </div>
+            <p class="auth-message" data-delete-account-message role="status" aria-live="polite"></p>
         </section>
 
         <p class="empty-state" data-private-message role="status" aria-live="polite">

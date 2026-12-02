@@ -3,7 +3,6 @@ from django.urls import reverse
 
 from .forms import ActividadForm
 from .models import Actividad, perfil
-from .views import PLANES_CREADOS
 
 
 class InicioViewTests(TestCase):
@@ -26,6 +25,17 @@ class InicioViewTests(TestCase):
         self.assertContains(response, 'Planes publicados')
         self.assertContains(response, 'Categorías disponibles')
 
+    def test_categories_page_lists_plan_categories(self):
+        response = self.client.get(reverse('categorias'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'proyecto/categorias.html')
+        self.assertContains(response, 'Música')
+        self.assertContains(response, 'Deporte')
+        self.assertContains(response, 'Gastronomía')
+        self.assertContains(response, 'Videojuegos')
+        self.assertContains(response, 'Cultura')
+
     # Sector: verifica que las actividades puedan marcarse como favoritas.
     def test_inicio_includes_like_button(self):
         response = self.client.get(reverse('inicio'))
@@ -40,6 +50,7 @@ class InicioViewTests(TestCase):
         self.assertTemplateUsed(response, 'proyecto/perfil.html')
         self.assertContains(response, 'data-edit-username')
         self.assertContains(response, 'data-edit-password')
+        self.assertContains(response, 'data-delete-account')
 
 
 class AuthFormTests(TestCase):
@@ -55,6 +66,9 @@ class AuthFormTests(TestCase):
 
         for field in ('nombre', 'genero', 'anio_nacimiento', 'usuario', 'contrasena'):
             self.assertContains(response, f'name="{field}"')
+        self.assertContains(response, '<select')
+        self.assertContains(response, 'Femenino')
+        self.assertContains(response, 'Masculino')
 
 
 class ActividadViewTests(TestCase):
@@ -127,12 +141,7 @@ class ActividadFormTests(TestCase):
 
 
 class CrearActividadViewTests(TestCase):
-    # Sector: prueba la creación temporal de un plan.
-    def setUp(self):
-        PLANES_CREADOS.clear()
-        self.addCleanup(PLANES_CREADOS.clear)
-
-    def test_any_user_can_create_activity(self):
+    def test_post_without_client_side_storage_reports_error(self):
         response = self.client.get(reverse('crear_actividad'))
 
         self.assertEqual(response.status_code, 200)
@@ -150,10 +159,5 @@ class CrearActividadViewTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse('inicio'))
-        self.assertEqual(len(PLANES_CREADOS), 1)
-
-        response = self.client.get(reverse('inicio'))
-        self.assertContains(response, 'Concierto')
-        self.assertContains(response, 'Centro')
-        self.assertContains(response, 'Música en directo.')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Los planes se guardan en este navegador')
