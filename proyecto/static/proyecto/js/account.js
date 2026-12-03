@@ -11,9 +11,22 @@ const CATEGORY_LABELS = {
     otros: 'Otros',
 };
 
-// Sector: busca la cuenta que está iniciada actualmente.
+function createElement(tag, className = '', text) {
+    const element = document.createElement(tag);
+    if (className) {
+        element.className = className;
+    }
+    if (arguments.length > 2) {
+        element.textContent = text;
+    }
+    return element;
+}
+
+function getUserInitial(user) {
+    return user.nombre.trim().charAt(0).toUpperCase();
+}
+
 function getCurrentUser() {
-    // Sector: devuelve el usuario conectado o null si no existe sesión.
     const username = localStorage.getItem(CURRENT_USER_KEY);
     if (!username) {
         return null;
@@ -27,6 +40,58 @@ function getCurrentUser() {
     }
 }
 
+function getFavorites() {
+    try {
+        const favorites = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
+        return Array.isArray(favorites) ? favorites : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function hasPlanDate(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T ]/.test(value);
+}
+
+function formatPlanDateTime(value) {
+    const dateTime = String(value || '');
+    if (!hasPlanDate(dateTime)) {
+        return dateTime.split(/[T ]/).pop().slice(0, 5);
+    }
+
+    const date = new Date(dateTime);
+    return Number.isNaN(date.getTime())
+        ? dateTime
+        : date.toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'});
+}
+
+function formatPlanPrice(plan) {
+    if (plan.gratis) {
+        return 'Gratis';
+    }
+    if (plan.precio === undefined || plan.precio === null || plan.precio === '') {
+        return null;
+    }
+
+    const price = Number(plan.precio);
+    return Number.isFinite(price)
+        ? (price === 0 ? 'Gratis' : `${price.toFixed(2)} €`)
+        : null;
+}
+
+function getSafeImageUrl(value) {
+    if (!value) {
+        return '';
+    }
+
+    try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    } catch (error) {
+        return '';
+    }
+}
+
 function normalizePlanIds(planes) {
     let nextId = planes.reduce((maxId, plan) =>
         Number.isInteger(plan.id) && plan.id > maxId ? plan.id : maxId, 3
@@ -35,9 +100,6 @@ function normalizePlanIds(planes) {
     planes.forEach((plan) => {
         if (!plan.descripcion_larga) {
             plan.descripcion_larga = plan.descripcion || '';
-        }
-        if (typeof plan.fecha_hora === 'string') {
-            plan.fecha_hora = plan.fecha_hora.split(/[T ]/).pop().slice(0, 5);
         }
         if (!Number.isInteger(plan.id) || plan.id <= 3) {
             const previousId = plan.id;
@@ -88,34 +150,29 @@ function getPlans() {
 }
 
 function createPlanCard(plan, {categoryLabel = getCategoryLabel(plan.categoria), deletable = false} = {}) {
-    const article = document.createElement('article');
-    article.className = 'card plan-card';
-
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.textContent = categoryLabel;
-
-    const title = document.createElement('h3');
-    title.textContent = plan.titulo;
-
-    const details = document.createElement('dl');
-    details.className = 'plan-details';
-    [['Hora', plan.fecha_hora], ['Ubicación', plan.ubicacion]].forEach(([label, value]) => {
-        const row = document.createElement('div');
-        const term = document.createElement('dt');
-        term.textContent = label;
-        const description = document.createElement('dd');
-        description.textContent = value;
-        row.append(term, description);
+    const article = createElement('article', 'card plan-card');
+    const badge = createElement('span', 'badge', categoryLabel);
+    const title = createElement('h3', '', plan.titulo);
+    const details = createElement('dl', 'plan-details');
+    const rows = [
+        [hasPlanDate(plan.fecha_hora) ? 'Fecha y hora' : 'Hora', formatPlanDateTime(plan.fecha_hora)],
+        ['Ubicación', plan.ubicacion],
+    ];
+    const price = formatPlanPrice(plan);
+    if (price !== null) {
+        rows.push(['Precio', price]);
+    }
+    rows.forEach(([label, value]) => {
+        const row = createElement('div');
+        row.append(
+            createElement('dt', '', label),
+            createElement('dd', '', value)
+        );
         details.appendChild(row);
     });
 
-    const description = document.createElement('p');
-    description.className = 'card-description';
-    description.textContent = plan.descripcion;
-
-    const like = document.createElement('button');
-    like.className = 'like-button';
+    const description = createElement('p', 'card-description', plan.descripcion);
+    const like = createElement('button', 'like-button');
     like.type = 'button';
     like.dataset.likeActivity = '';
     like.dataset.activityId = `plan-${plan.id}`;
@@ -124,19 +181,29 @@ function createPlanCard(plan, {categoryLabel = getCategoryLabel(plan.categoria),
     like.hidden = !currentUser;
     like.innerHTML = '<span aria-hidden="true">♥</span> Me gusta';
 
-    const link = document.createElement('a');
-    link.className = 'card-link';
+    const link = createElement('a', 'card-link', 'Ver plan →');
     link.href = `/plan/${plan.id}/`;
-    link.textContent = 'Ver plan →';
 
     article.append(badge, title, details, description, like, link);
     if (deletable) {
-        const deleteButton = document.createElement('button');
-        deleteButton.className = 'button button-danger delete-plan-button';
+        const deleteButton = createElement(
+            'button',
+            'button button-danger delete-plan-button',
+            'Borrar actividad'
+        );
         deleteButton.type = 'button';
         deleteButton.dataset.deletePlan = String(plan.id);
-        deleteButton.textContent = 'Borrar actividad';
         article.appendChild(deleteButton);
+    }
+
+    const imageUrl = getSafeImageUrl(plan.imagen_url);
+    if (imageUrl) {
+        const image = createElement('img', 'plan-image');
+        image.src = imageUrl;
+        image.alt = plan.titulo;
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        article.insertBefore(image, article.firstChild);
     }
 
     return article;
@@ -154,12 +221,7 @@ function deletePlan(planId, usuario) {
     planes.splice(planIndex, 1);
     localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
 
-    let favoritos = [];
-    try {
-        favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
-    } catch (error) {
-        favoritos = [];
-    }
+    const favoritos = getFavorites();
     localStorage.setItem(
         FAVORITOS_KEY,
         JSON.stringify(favoritos.filter(favorito => favorito.id !== `plan-${planId}`))
@@ -167,7 +229,6 @@ function deletePlan(planId, usuario) {
 }
 
 function logout() {
-    // Sector: elimina la sesión y vuelve al login.
     localStorage.removeItem(CURRENT_USER_KEY);
     window.location.href = '/login/';
 }
@@ -175,6 +236,20 @@ function logout() {
 const currentUser = getCurrentUser();
 
 document.querySelectorAll('[data-create-plan]').forEach((form) => {
+    const priceInput = form.querySelector('[name="precio"]');
+    const freeInput = form.querySelector('[name="gratis"]');
+    if (priceInput && freeInput) {
+        const updatePriceInput = () => {
+            priceInput.disabled = freeInput.checked;
+            priceInput.required = !freeInput.checked;
+            if (freeInput.checked) {
+                priceInput.value = '';
+            }
+        };
+        freeInput.addEventListener('change', updatePriceInput);
+        updatePriceInput();
+    }
+
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         if (!currentUser) {
@@ -185,6 +260,19 @@ document.querySelectorAll('[data-create-plan]').forEach((form) => {
         const message = form.querySelector('[data-plan-message]');
         try {
             const formData = new FormData(form);
+            const gratis = formData.get('gratis') === 'on';
+            const rawPrice = formData.get('precio');
+            const precio = gratis ? 0 : Number(rawPrice);
+            const imagenUrl = String(formData.get('imagen_url') || '').trim();
+            if (!gratis && (rawPrice === null || rawPrice === '' || !Number.isFinite(precio) || precio < 0)) {
+                message.textContent = 'Indica un precio válido o marca que el plan es gratuito.';
+                return;
+            }
+            if (imagenUrl && !getSafeImageUrl(imagenUrl)) {
+                message.textContent = 'La imagen debe usar una URL http o https válida.';
+                return;
+            }
+
             const planes = getPlans();
             const id = planes.reduce((maxId, plan) => Math.max(maxId, plan.id), 3) + 1;
             planes.push({
@@ -196,6 +284,9 @@ document.querySelectorAll('[data-create-plan]').forEach((form) => {
                 ubicacion: formData.get('ubicacion'),
                 descripcion: formData.get('descripcion'),
                 descripcion_larga: formData.get('descripcion_larga'),
+                precio,
+                gratis: gratis || precio === 0,
+                imagen_url: imagenUrl,
             });
             localStorage.setItem(PLANES_KEY, JSON.stringify(planes));
             window.location.href = '/';
@@ -205,7 +296,6 @@ document.querySelectorAll('[data-create-plan]').forEach((form) => {
     });
 });
 
-// Sector: muestra un saludo solo cuando existe una sesión iniciada.
 const homePage = document.querySelector('[data-home-page]');
 if (homePage && currentUser) {
     const greeting = document.querySelector('[data-user-greeting]');
@@ -219,7 +309,6 @@ if (homePage && currentUser) {
     }
 }
 
-// Sector: muestra en inicio los planes creados en localStorage.
 const localPlansContainer = document.querySelector('[data-local-plans]');
 if (homePage && localPlansContainer) {
     const planes = getPlans();
@@ -280,7 +369,6 @@ if (categoriesPage) {
     });
 }
 
-// Sector: redirige al login cuando un visitante pulsa crear una actividad.
 document.querySelectorAll('[data-create-activity]').forEach((link) => {
     link.addEventListener('click', (event) => {
         if (!currentUser) {
@@ -290,45 +378,31 @@ document.querySelectorAll('[data-create-activity]').forEach((link) => {
     });
 });
 
-// Sector: añade o elimina una actividad de favoritos.
 document.querySelectorAll('[data-like-activity]').forEach((button) => {
-    const usuario = currentUser;
-    if (!usuario) {
+    if (!currentUser) {
         button.hidden = true;
         return;
     }
 
     const activityId = button.dataset.activityId;
-    let favoritos = [];
-    try {
-        favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
-    } catch (error) {
-        favoritos = [];
-    }
-
-    const isLiked = favoritos.some(item =>
-        item.usuario === usuario.usuario && item.id === activityId
+    const isLiked = getFavorites().some(item =>
+        item.usuario === currentUser.usuario && item.id === activityId
     );
     button.classList.toggle('is-liked', isLiked);
     button.textContent = isLiked ? '♥ Me gusta' : '♡ Me gusta';
 
     button.addEventListener('click', () => {
-        let storedFavorites = [];
-        try {
-            storedFavorites = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
-        } catch (error) {
-            storedFavorites = [];
-        }
+        const storedFavorites = getFavorites();
 
         const existingIndex = storedFavorites.findIndex(item =>
-            item.usuario === usuario.usuario && item.id === activityId
+            item.usuario === currentUser.usuario && item.id === activityId
         );
 
         if (existingIndex >= 0) {
             storedFavorites.splice(existingIndex, 1);
         } else {
             storedFavorites.push({
-                usuario: usuario.usuario,
+                usuario: currentUser.usuario,
                 id: activityId,
                 nombre: button.dataset.activityName,
                 descripcion: button.dataset.activityDescription,
@@ -341,43 +415,38 @@ document.querySelectorAll('[data-like-activity]').forEach((button) => {
 });
 
 document.querySelectorAll('[data-account-links]').forEach((nav) => {
-    // Sector: cambia los enlaces de cuenta según la sesión actual.
     if (!currentUser) {
         return;
     }
 
-    const profileLink = document.createElement('a');
+    const profileLink = createElement('a', 'account-profile-link');
     profileLink.href = '/perfil/';
-    profileLink.className = 'account-profile-link';
     profileLink.setAttribute('aria-label', `Perfil de ${currentUser.usuario}`);
 
-    const avatar = document.createElement('span');
-    avatar.className = 'account-avatar';
+    const avatar = createElement('span', 'account-avatar');
     if (currentUser.foto_perfil) {
-        const image = document.createElement('img');
+        const image = createElement('img');
         image.src = currentUser.foto_perfil;
         image.alt = '';
         avatar.appendChild(image);
     } else {
-        avatar.textContent = currentUser.nombre.trim().charAt(0).toUpperCase();
+        avatar.textContent = getUserInitial(currentUser);
     }
 
-    const username = document.createElement('span');
-    username.textContent = currentUser.usuario;
+    const username = createElement('span', '', currentUser.usuario);
     profileLink.append(avatar, username);
     nav.replaceChildren(profileLink);
 });
 
 const privateContent = document.querySelector('[data-private-content]');
 if (privateContent) {
-    // Sector: protege la zona privada y rellena los datos del perfil.
     const privateMessage = document.querySelector('[data-private-message]');
 
     if (!currentUser) {
         window.location.replace('/login/');
     } else {
         document.querySelector('[data-profile-initial]').textContent =
-            currentUser.nombre.trim().charAt(0).toUpperCase();
+            getUserInitial(currentUser);
         const profilePhoto = document.querySelector('[data-profile-photo]');
         const profileInitial = document.querySelector('[data-profile-initial]');
         const photoInput = document.querySelector('[data-profile-photo-input]');
@@ -479,13 +548,11 @@ if (privateContent) {
         document.querySelector('[data-profile-birth-year]').textContent =
             currentUser.anio_nacimiento;
 
-        // Sector: rellena el formulario de cambio de usuario y contraseña.
         const usernameInput = document.querySelector('[name="nuevo_usuario"]');
         if (usernameInput) {
             usernameInput.value = currentUser.usuario;
         }
 
-        // Sector: muestra únicamente las actividades del usuario conectado.
         const plansContainer = document.querySelector('[data-profile-plans]');
         const emptyMessage = document.querySelector('[data-profile-plans-empty]');
         const misPlanes = getPlans().filter(plan => plan.usuario === currentUser.usuario);
@@ -498,16 +565,9 @@ if (privateContent) {
             plansContainer.appendChild(createPlanCard(plan, {deletable: true}));
         });
 
-        // Sector: muestra las actividades favoritas del usuario conectado.
         const favoritesContainer = document.querySelector('[data-profile-favorites]');
         const favoritesEmpty = document.querySelector('[data-profile-favorites-empty]');
-        let favoritos = [];
-        try {
-            favoritos = JSON.parse(localStorage.getItem(FAVORITOS_KEY) || '[]');
-        } catch (error) {
-            favoritos = [];
-        }
-        const misFavoritos = favoritos.filter(item =>
+        const misFavoritos = getFavorites().filter(item =>
             item.usuario === currentUser.usuario
         );
 
@@ -516,23 +576,14 @@ if (privateContent) {
         }
 
         misFavoritos.forEach((favorite) => {
-            const article = document.createElement('article');
-            article.className = 'card activity-card';
-
-            const titulo = document.createElement('h3');
-            titulo.textContent = favorite.nombre;
-
-            const descripcion = document.createElement('p');
-            descripcion.className = 'card-description';
-            descripcion.textContent = favorite.descripcion;
-
-            const enlace = document.createElement('a');
-            enlace.className = 'card-link';
+            const article = createElement('article', 'card activity-card');
+            const titulo = createElement('h3', '', favorite.nombre);
+            const descripcion = createElement('p', 'card-description', favorite.descripcion);
+            const enlace = createElement('a', 'card-link', 'Ver actividad →');
             const planMatch = /^plan-(\d+)$/.exec(String(favorite.id));
             enlace.href = planMatch
                 ? `/plan/${planMatch[1]}/`
                 : `/actividad?id=${encodeURIComponent(favorite.id)}`;
-            enlace.textContent = 'Ver actividad →';
 
             article.append(titulo, descripcion, enlace);
             favoritesContainer.appendChild(article);

@@ -1,3 +1,5 @@
+# Pruebas del proyecto; no se ejecutan durante el uso normal de la aplicación.
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -6,14 +8,12 @@ from .models import Actividad, perfil
 
 
 class InicioViewTests(TestCase):
-    # Sector: pruebas de la página principal.
     def test_inicio_renders_template(self):
         response = self.client.get(reverse('inicio'))
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proyecto/inicio.html')
 
-    # Sector: verifica el saludo y los enlaces públicos de creación.
     def test_inicio_includes_registered_user_greeting_and_create_links(self):
         response = self.client.get(reverse('inicio'))
 
@@ -36,13 +36,11 @@ class InicioViewTests(TestCase):
         self.assertContains(response, 'Videojuegos')
         self.assertContains(response, 'Cultura')
 
-    # Sector: verifica que las actividades puedan marcarse como favoritas.
     def test_inicio_includes_like_button(self):
         response = self.client.get(reverse('inicio'))
 
         self.assertContains(response, 'data-like-activity')
 
-    # Sector: prueba que la zona privada tenga su plantilla.
     def test_private_profile_renders_template(self):
         response = self.client.get(reverse('perfil'))
 
@@ -54,7 +52,6 @@ class InicioViewTests(TestCase):
 
 
 class AuthFormTests(TestCase):
-    # Sector: pruebas de formularios de cuenta.
     def test_login_page_renders_login_fields(self):
         response = self.client.get(reverse('login'))
 
@@ -72,7 +69,6 @@ class AuthFormTests(TestCase):
 
 
 class ActividadViewTests(TestCase):
-    # Sector: pruebas de acceso al detalle de una actividad.
     def test_detalle_uses_id_to_find_actividad(self):
         response = self.client.get(reverse('detalle_actividad'), {'id': 1})
 
@@ -96,7 +92,6 @@ class PlanViewTests(TestCase):
 
 
 class PerfilModelTests(TestCase):
-    # Sector: prueba el dato básico del modelo perfil.
     def test_str_returns_nombre(self):
         persona = perfil.objects.create(
             nombre='Ana',
@@ -108,8 +103,7 @@ class PerfilModelTests(TestCase):
 
 
 class ActividadFormTests(TestCase):
-    # Sector: prueba los campos del formulario de actividades.
-    def test_form_has_short_and_long_descriptions_and_time_widget(self):
+    def test_form_includes_required_plan_details_and_optional_image(self):
         form = ActividadForm()
 
         self.assertEqual(
@@ -121,23 +115,58 @@ class ActividadFormTests(TestCase):
                 'ubicacion',
                 'descripcion',
                 'descripcion_larga',
+                'precio',
+                'gratis',
+                'imagen_url',
             ],
         )
-        self.assertEqual(form.fields['fecha_hora'].widget.input_type, 'time')
+        self.assertEqual(form.fields['fecha_hora'].widget.input_type, 'datetime-local')
         self.assertEqual(form.fields['descripcion'].max_length, 200)
+        self.assertFalse(form.fields['imagen_url'].required)
 
     def test_short_description_cannot_exceed_200_characters(self):
         form = ActividadForm(data={
             'titulo': 'Concierto',
             'categoria': Actividad.Categoria.MUSICA,
-            'fecha_hora': '19:30',
+            'fecha_hora': '2026-12-04T19:30',
             'ubicacion': 'Centro',
             'descripcion': 'x' * 201,
             'descripcion_larga': 'Descripción completa.',
+            'gratis': 'on',
+            'imagen_url': '',
         })
 
         self.assertFalse(form.is_valid())
         self.assertIn('descripcion', form.errors)
+
+    def test_free_plan_does_not_require_a_price(self):
+        form = ActividadForm(data={
+            'titulo': 'Concierto',
+            'categoria': Actividad.Categoria.MUSICA,
+            'fecha_hora': '2026-12-04T19:30',
+            'ubicacion': 'Centro',
+            'descripcion': 'Música en directo.',
+            'descripcion_larga': 'Música en directo para compartir.',
+            'gratis': 'on',
+            'imagen_url': '',
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['precio'], 0)
+
+    def test_paid_plan_requires_a_price(self):
+        form = ActividadForm(data={
+            'titulo': 'Concierto',
+            'categoria': Actividad.Categoria.MUSICA,
+            'fecha_hora': '2026-12-04T19:30',
+            'ubicacion': 'Centro',
+            'descripcion': 'Música en directo.',
+            'descripcion_larga': 'Música en directo para compartir.',
+            'imagen_url': '',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('precio', form.errors)
 
 
 class CrearActividadViewTests(TestCase):
@@ -146,16 +175,22 @@ class CrearActividadViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'proyecto/crear_actividad.html')
+        self.assertContains(response, 'type="datetime-local"')
+        self.assertContains(response, 'name="precio"')
+        self.assertContains(response, 'name="gratis"')
+        self.assertContains(response, 'name="imagen_url"')
 
         response = self.client.post(
             reverse('crear_actividad'),
             {
                 'titulo': 'Concierto',
                 'categoria': Actividad.Categoria.MUSICA,
-                'fecha_hora': '19:30',
+                'fecha_hora': '2026-12-04T19:30',
                 'ubicacion': 'Centro',
                 'descripcion': 'Música en directo.',
                 'descripcion_larga': 'Música en directo para compartir.',
+                'gratis': 'on',
+                'imagen_url': '',
             },
         )
 

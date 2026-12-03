@@ -43,9 +43,13 @@ ACTIVIDADES = [
     },
 ]
 
+
 def inicio(request):
-    # Sector: página principal y cálculo de la valoración media.
-    media = sum(a['puntuacion'] for a in ACTIVIDADES) / len(ACTIVIDADES) if ACTIVIDADES else 0
+    # Muestra la portada con actividades, puntuación media y categorías.
+    media = (
+        sum(actividad['puntuacion'] for actividad in ACTIVIDADES) / len(ACTIVIDADES)
+        if ACTIVIDADES else 0
+    )
     categorias = {actividad['categoria'] for actividad in ACTIVIDADES}
     return render(request, 'proyecto/inicio.html', {
         'titulo': 'Bienvenido a mi proyecto',
@@ -58,6 +62,7 @@ def inicio(request):
 
 
 def categorias(request):
+    # Agrupa las actividades disponibles por categoría.
     categorias_disponibles = [
         {
             'slug': valor,
@@ -76,30 +81,35 @@ def categorias(request):
 
 
 def login(request):
-    # Sector: muestra el formulario de inicio de sesión.
-    return render(request, 'proyecto/auth.html', {
-        'modo': 'login',
-        'form': LoginForm(),
-    })
+    # Muestra el formulario de inicio de sesión.
+    return _render_auth_page(request, 'login', LoginForm)
 
 
 def registro(request):
-    # Sector: muestra el formulario de registro.
+    # Muestra el formulario de registro.
+    return _render_auth_page(request, 'registro', RegistroForm)
+
+
+def _render_auth_page(request, mode, form_class):
+    # Renderiza el formulario de cuenta indicado.
     return render(request, 'proyecto/auth.html', {
-        'modo': 'registro',
-        'form': RegistroForm(),
+        'modo': mode,
+        'form': form_class(),
     })
 
 
 def perfil(request):
-    # Sector: muestra la página privada que procesa el navegador.
+    # Muestra la página de perfil gestionada por el navegador.
     return render(request, 'proyecto/perfil.html')
 
 
 def detalle_actividad(request):
-    # Sector: busca una actividad por su identificador.
+    # Busca y muestra una actividad destacada por su identificador.
     actividad = next(
-        (a for a in ACTIVIDADES if str(a['id']) == request.GET.get('id')),
+        (
+            actividad for actividad in ACTIVIDADES
+            if str(actividad['id']) == request.GET.get('id')
+        ),
         None,
     )
     if actividad is None:
@@ -108,14 +118,15 @@ def detalle_actividad(request):
 
 
 def detalle_plan(request, plan_id):
-    # Sector: entrega el detalle que se completa con el plan guardado en el navegador.
+    # Sirve la página que muestra un plan guardado en el navegador.
     return render(request, 'proyecto/detalle_plan.html', {'plan_id': plan_id})
 
 
 def crear_actividad(request):
-    # Sector: los planes se guardan en el navegador, no en el servidor.
-    form = ActividadForm(request.POST if request.method == 'POST' else None)
-    if request.method == 'POST':
+    # Muestra el formulario; los planes se guardan en el navegador.
+    is_post = request.method == 'POST'
+    form = ActividadForm(request.POST if is_post else None)
+    if is_post:
         form.add_error(
             None,
             'Los planes se guardan en este navegador; activa JavaScript para crearlos.',

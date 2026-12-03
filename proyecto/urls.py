@@ -1,8 +1,8 @@
 from django.urls import path
+
 from . import views
 
 urlpatterns = [
-    # Sector: rutas principales, de cuenta y de actividades.
     path('', views.inicio, name='inicio'),
     path('categorias/', views.categorias, name='categorias'),
     path('login/', views.login, name='login'),
