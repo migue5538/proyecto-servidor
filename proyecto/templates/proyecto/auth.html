@@ -4,35 +4,56 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if modo == 'registro' %}Crear cuenta{% else %}Iniciar sesión{% endif %} - Plan&Go</title>
+    <title>
+        {% if modo == 'registro' %}
+            Crear cuenta
+        {% else %}
+            Iniciar sesión
+        {% endif %}
+        - Plan&Go
+    </title>
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=3">
     <script src="{% static 'proyecto/js/auth.js' %}" defer></script>
 </head>
 <body>
-    <!-- Sector: cabecera de inicio de sesión o registro. -->
-    <header class="hero hero-compact">
-        <div class="hero-inner">
-            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Cuenta</p>
-            <h1>{% if modo == 'registro' %}Crea tu cuenta{% else %}Inicia sesión{% endif %}</h1>
-            <p class="hero-copy">
-                {% if modo == 'registro' %}Únete con tus datos de perfil.{% else %}Accede con tu usuario y contraseña.{% endif %}
+    <header class="portada portada-compacta">
+        <div class="contenido-portada">
+            <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Cuenta</p>
+            <h1>
+                {% if modo == 'registro' %}
+                    Crea tu cuenta
+                {% else %}
+                    Inicia sesión
+                {% endif %}
+            </h1>
+            <p class="texto-portada">
+                {% if modo == 'registro' %}
+                    Únete con tus datos de perfil.
+                {% else %}
+                    Accede con tu usuario y contraseña.
+                {% endif %}
             </p>
         </div>
     </header>
 
-    <!-- Sector: formulario de cuenta y enlace alternativo. -->
-    <main class="page-container page-container-narrow">
-        <section class="card form-card auth-card">
-            <form class="plan-form" method="post" data-auth-form data-mode="{{ modo }}">
+    <main class="contenedor-pagina contenedor-pagina-estrecho">
+        <section class="tarjeta tarjeta-formulario tarjeta-acceso">
+            <form class="formulario-plan" method="post" data-auth-form data-mode="{{ modo }}">
                 {% csrf_token %}
-                <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
-                {{ form.as_p }}
-                <div class="form-actions">
-                    <button class="button" type="submit">{% if modo == 'registro' %}Crear cuenta{% else %}Entrar{% endif %}</button>
+                <p class="mensaje-acceso" data-auth-message role="status" aria-live="polite"></p>
+                {{ formulario.as_p }}
+                <div class="acciones-formulario">
+                    <button class="boton" type="submit">
+                        {% if modo == 'registro' %}
+                            Crear cuenta
+                        {% else %}
+                            Entrar
+                        {% endif %}
+                    </button>
                 </div>
             </form>
-            <p class="auth-switch">
+            <p class="enlace-alternativo-cuenta">
                 {% if modo == 'registro' %}
                     ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
                 {% else %}

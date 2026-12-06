@@ -3,7 +3,7 @@ from django import forms
 from .models import Actividad
 
 
-class LoginForm(forms.Form):
+class FormularioInicioSesion(forms.Form):
     # Nombre de usuario de la cuenta.
     usuario = forms.CharField(
         label='Usuario',
@@ -17,7 +17,7 @@ class LoginForm(forms.Form):
     )
 
 
-class RegistroForm(forms.Form):
+class FormularioRegistro(forms.Form):
     # Nombre visible del usuario.
     nombre = forms.CharField(label='Nombre', max_length=100)
     # Género elegido entre las opciones disponibles.
@@ -43,7 +43,7 @@ class RegistroForm(forms.Form):
     )
 
 
-class ActividadForm(forms.Form):
+class FormularioActividad(forms.Form):
     # Formato que envía el control de fecha y hora del navegador.
     FORMATO_FECHA_HORA = '%Y-%m-%dT%H:%M'
 
@@ -94,9 +94,9 @@ class ActividadForm(forms.Form):
 
     # Asigna precio cero a planes gratuitos y exige precio para los demás.
     def clean(self):
-        cleaned_data = super().clean()
-        if cleaned_data.get('gratis'):
-            cleaned_data['precio'] = 0
-        elif cleaned_data.get('precio') is None and 'precio' not in self.errors:
+        datos_limpios = super().clean()
+        if datos_limpios.get('gratis'):
+            datos_limpios['precio'] = 0
+        elif datos_limpios.get('precio') is None and 'precio' not in self.errors:
             self.add_error('precio', 'Indica un precio o marca que es gratuito.')
-        return cleaned_data
+        return datos_limpios

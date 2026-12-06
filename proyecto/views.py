@@ -1,7 +1,7 @@
 from django.http import Http404
 from django.shortcuts import render
 
-from .forms import ActividadForm, LoginForm, RegistroForm
+from .forms import FormularioActividad, FormularioInicioSesion, FormularioRegistro
 from .models import Actividad
 
 ACTIVIDADES = [
@@ -46,16 +46,21 @@ ACTIVIDADES = [
 
 def inicio(request):
     # Muestra la portada con actividades, puntuación media y categorías.
-    media = (
-        sum(actividad['puntuacion'] for actividad in ACTIVIDADES) / len(ACTIVIDADES)
-        if ACTIVIDADES else 0
-    )
-    categorias = {actividad['categoria'] for actividad in ACTIVIDADES}
+    puntuacion_media = 0
+    categorias = set()
+    total_puntuaciones = 0
+
+    for actividad in ACTIVIDADES:
+        total_puntuaciones += actividad['puntuacion']
+        categorias.add(actividad['categoria'])
+
+    if ACTIVIDADES:
+        puntuacion_media = total_puntuaciones / len(ACTIVIDADES)
+
     return render(request, 'proyecto/inicio.html', {
         'titulo': 'Bienvenido a mi proyecto',
-        'mensaje': 'Elige una de las siguientes actividades:',
         'actividades': ACTIVIDADES,
-        'media': media,
+        'puntuacion_media': puntuacion_media,
         'numero_planes': len(ACTIVIDADES),
         'categorias_disponibles': sorted(categorias),
     })
@@ -63,18 +68,19 @@ def inicio(request):
 
 def categorias(request):
     # Agrupa las actividades disponibles por categoría.
-    categorias_disponibles = [
-        {
-            'slug': valor,
+    categorias_disponibles = []
+    for identificador, nombre in Actividad.Categoria.choices:
+        actividades_categoria = []
+        for actividad in ACTIVIDADES:
+            if actividad['categoria'] == nombre:
+                actividades_categoria.append(actividad)
+
+        categorias_disponibles.append({
+            'identificador': identificador,
             'nombre': nombre,
-            'actividades': [
-                actividad
-                for actividad in ACTIVIDADES
-                if actividad['categoria'] == nombre
-            ],
-        }
-        for valor, nombre in Actividad.Categoria.choices
-    ]
+            'actividades': actividades_categoria,
+        })
+
     return render(request, 'proyecto/categorias.html', {
         'categorias': categorias_disponibles,
     })
@@ -82,19 +88,19 @@ def categorias(request):
 
 def login(request):
     # Muestra el formulario de inicio de sesión.
-    return _render_auth_page(request, 'login', LoginForm)
+    return _mostrar_pagina_cuenta(request, 'login', FormularioInicioSesion)
 
 
 def registro(request):
     # Muestra el formulario de registro.
-    return _render_auth_page(request, 'registro', RegistroForm)
+    return _mostrar_pagina_cuenta(request, 'registro', FormularioRegistro)
 
 
-def _render_auth_page(request, mode, form_class):
+def _mostrar_pagina_cuenta(request, modo, clase_formulario):
     # Renderiza el formulario de cuenta indicado.
     return render(request, 'proyecto/auth.html', {
-        'modo': mode,
-        'form': form_class(),
+        'modo': modo,
+        'formulario': clase_formulario(),
     })
 
 
@@ -105,31 +111,31 @@ def perfil(request):
 
 def detalle_actividad(request):
     # Busca y muestra una actividad destacada por su identificador.
-    actividad = next(
-        (
-            actividad for actividad in ACTIVIDADES
-            if str(actividad['id']) == request.GET.get('id')
-        ),
-        None,
-    )
+    id_actividad = request.GET.get('id')
+    actividad = None
+    for actividad_disponible in ACTIVIDADES:
+        if str(actividad_disponible['id']) == id_actividad:
+            actividad = actividad_disponible
+            break
+
     if actividad is None:
         raise Http404('Actividad no encontrada')
     return render(request, 'proyecto/detalle.html', {'actividad': actividad})
 
 
-def detalle_plan(request, plan_id):
+def detalle_plan(request, id_plan):
     # Sirve la página que muestra un plan guardado en el navegador.
-    return render(request, 'proyecto/detalle_plan.html', {'plan_id': plan_id})
+    return render(request, 'proyecto/detalle_plan.html', {'id_plan': id_plan})
 
 
 def crear_actividad(request):
     # Muestra el formulario; los planes se guardan en el navegador.
-    is_post = request.method == 'POST'
-    form = ActividadForm(request.POST if is_post else None)
-    if is_post:
-        form.add_error(
+    es_post = request.method == 'POST'
+    formulario = FormularioActividad(request.POST if es_post else None)
+    if es_post:
+        formulario.add_error(
             None,
             'Los planes se guardan en este navegador; activa JavaScript para crearlos.',
         )
 
-    return render(request, 'proyecto/crear_actividad.html', {'form': form})
+    return render(request, 'proyecto/crear_actividad.html', {'formulario': formulario})

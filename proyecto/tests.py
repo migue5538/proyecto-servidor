@@ -3,97 +3,99 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import ActividadForm
-from .models import Actividad, perfil
+from .forms import FormularioActividad
+from .models import Actividad, Perfil
 
 
-class InicioViewTests(TestCase):
-    def test_inicio_renders_template(self):
-        response = self.client.get(reverse('inicio'))
+class PruebasInicio(TestCase):
+    def test_inicio_muestra_plantilla(self):
+        respuesta = self.client.get(reverse('inicio'))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'proyecto/inicio.html')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'proyecto/inicio.html')
 
-    def test_inicio_includes_registered_user_greeting_and_create_links(self):
-        response = self.client.get(reverse('inicio'))
+    def test_inicio_muestra_saludo_y_enlaces(self):
+        respuesta = self.client.get(reverse('inicio'))
 
-        self.assertContains(response, 'data-user-greeting')
-        self.assertContains(response, 'data-home-page')
-        self.assertContains(response, 'data-create-activity', count=2)
-        self.assertContains(response, 'data-guest-greeting')
-        self.assertContains(response, 'data-home-stats')
-        self.assertContains(response, 'Planes publicados')
-        self.assertContains(response, 'Categorías disponibles')
+        self.assertContains(respuesta, 'data-home-title')
+        self.assertContains(respuesta, 'data-home-page')
+        self.assertContains(respuesta, 'data-create-activity', count=2)
+        self.assertContains(respuesta, 'data-guest-greeting')
+        self.assertContains(respuesta, 'data-home-stats')
+        self.assertContains(respuesta, 'Planes publicados')
+        self.assertContains(respuesta, 'Categorías disponibles')
 
-    def test_categories_page_lists_plan_categories(self):
-        response = self.client.get(reverse('categorias'))
+    def test_categorias_muestra_categorias(self):
+        respuesta = self.client.get(reverse('categorias'))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'proyecto/categorias.html')
-        self.assertContains(response, 'Música')
-        self.assertContains(response, 'Deporte')
-        self.assertContains(response, 'Gastronomía')
-        self.assertContains(response, 'Videojuegos')
-        self.assertContains(response, 'Cultura')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'proyecto/categorias.html')
+        self.assertContains(respuesta, 'Música')
+        self.assertContains(respuesta, 'href="#categoria-musica"')
+        self.assertContains(respuesta, 'id="categoria-musica"')
+        self.assertContains(respuesta, 'Deporte')
+        self.assertContains(respuesta, 'Gastronomía')
+        self.assertContains(respuesta, 'Videojuegos')
+        self.assertContains(respuesta, 'Cultura')
 
-    def test_inicio_includes_like_button(self):
-        response = self.client.get(reverse('inicio'))
+    def test_inicio_muestra_boton_favorito(self):
+        respuesta = self.client.get(reverse('inicio'))
 
-        self.assertContains(response, 'data-like-activity')
+        self.assertContains(respuesta, 'data-like-activity')
 
-    def test_private_profile_renders_template(self):
-        response = self.client.get(reverse('perfil'))
+    def test_perfil_muestra_elementos_privados(self):
+        respuesta = self.client.get(reverse('perfil'))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'proyecto/perfil.html')
-        self.assertContains(response, 'data-edit-username')
-        self.assertContains(response, 'data-edit-password')
-        self.assertContains(response, 'data-delete-account')
-
-
-class AuthFormTests(TestCase):
-    def test_login_page_renders_login_fields(self):
-        response = self.client.get(reverse('login'))
-
-        self.assertContains(response, 'name="usuario"')
-        self.assertContains(response, 'name="contrasena"')
-
-    def test_registration_page_renders_profile_and_account_fields(self):
-        response = self.client.get(reverse('registro'))
-
-        for field in ('nombre', 'genero', 'anio_nacimiento', 'usuario', 'contrasena'):
-            self.assertContains(response, f'name="{field}"')
-        self.assertContains(response, '<select')
-        self.assertContains(response, 'Femenino')
-        self.assertContains(response, 'Masculino')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'proyecto/perfil.html')
+        self.assertContains(respuesta, 'data-edit-username')
+        self.assertContains(respuesta, 'data-edit-password')
+        self.assertContains(respuesta, 'data-delete-account')
 
 
-class ActividadViewTests(TestCase):
-    def test_detalle_uses_id_to_find_actividad(self):
-        response = self.client.get(reverse('detalle_actividad'), {'id': 1})
+class PruebasAutenticacion(TestCase):
+    def test_inicio_sesion_muestra_campos(self):
+        respuesta = self.client.get(reverse('login'))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Actividad 1')
-        self.assertContains(response, 'experiencia inolvidable')
+        self.assertContains(respuesta, 'name="usuario"')
+        self.assertContains(respuesta, 'name="contrasena"')
 
-    def test_detalle_returns_404_for_unknown_id(self):
-        response = self.client.get(reverse('detalle_actividad'), {'id': 999})
+    def test_registro_muestra_campos_del_perfil(self):
+        respuesta = self.client.get(reverse('registro'))
 
-        self.assertEqual(response.status_code, 404)
-
-
-class PlanViewTests(TestCase):
-    def test_detalle_plan_renders_template_with_plan_id(self):
-        response = self.client.get(reverse('detalle_plan', args=[1]))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'proyecto/detalle_plan.html')
-        self.assertContains(response, 'data-plan-id="1"')
+        for campo in ('nombre', 'genero', 'anio_nacimiento', 'usuario', 'contrasena'):
+            self.assertContains(respuesta, f'name="{campo}"')
+        self.assertContains(respuesta, '<select')
+        self.assertContains(respuesta, 'Femenino')
+        self.assertContains(respuesta, 'Masculino')
 
 
-class PerfilModelTests(TestCase):
-    def test_str_returns_nombre(self):
-        persona = perfil.objects.create(
+class PruebasActividad(TestCase):
+    def test_detalle_busca_actividad_por_id(self):
+        respuesta = self.client.get(reverse('detalle_actividad'), {'id': 1})
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Actividad 1')
+        self.assertContains(respuesta, 'experiencia inolvidable')
+
+    def test_detalle_devuelve_404_si_no_encuentra_actividad(self):
+        respuesta = self.client.get(reverse('detalle_actividad'), {'id': 999})
+
+        self.assertEqual(respuesta.status_code, 404)
+
+
+class PruebasPlan(TestCase):
+    def test_detalle_plan_muestra_plantilla_con_id(self):
+        respuesta = self.client.get(reverse('detalle_plan', args=[1]))
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'proyecto/detalle_plan.html')
+        self.assertContains(respuesta, 'data-plan-id="1"')
+
+
+class PruebasModeloPerfil(TestCase):
+    def test_str_devuelve_nombre(self):
+        persona = Perfil.objects.create(
             nombre='Ana',
             genero='Femenino',
             anio_nacimiento=1990,
@@ -102,12 +104,12 @@ class PerfilModelTests(TestCase):
         self.assertEqual(str(persona), 'Ana')
 
 
-class ActividadFormTests(TestCase):
-    def test_form_includes_required_plan_details_and_optional_image(self):
-        form = ActividadForm()
+class PruebasFormularioActividad(TestCase):
+    def test_formulario_incluye_datos_del_plan_y_la_imagen_opcional(self):
+        formulario = FormularioActividad()
 
         self.assertEqual(
-            list(form.fields),
+            list(formulario.fields),
             [
                 'titulo',
                 'categoria',
@@ -120,12 +122,12 @@ class ActividadFormTests(TestCase):
                 'imagen_url',
             ],
         )
-        self.assertEqual(form.fields['fecha_hora'].widget.input_type, 'datetime-local')
-        self.assertEqual(form.fields['descripcion'].max_length, 200)
-        self.assertFalse(form.fields['imagen_url'].required)
+        self.assertEqual(formulario.fields['fecha_hora'].widget.input_type, 'datetime-local')
+        self.assertEqual(formulario.fields['descripcion'].max_length, 200)
+        self.assertFalse(formulario.fields['imagen_url'].required)
 
-    def test_short_description_cannot_exceed_200_characters(self):
-        form = ActividadForm(data={
+    def test_descripcion_corta_no_supera_200_caracteres(self):
+        formulario = FormularioActividad(data={
             'titulo': 'Concierto',
             'categoria': Actividad.Categoria.MUSICA,
             'fecha_hora': '2026-12-04T19:30',
@@ -136,11 +138,11 @@ class ActividadFormTests(TestCase):
             'imagen_url': '',
         })
 
-        self.assertFalse(form.is_valid())
-        self.assertIn('descripcion', form.errors)
+        self.assertFalse(formulario.is_valid())
+        self.assertIn('descripcion', formulario.errors)
 
-    def test_free_plan_does_not_require_a_price(self):
-        form = ActividadForm(data={
+    def test_plan_gratuito_no_necesita_precio(self):
+        formulario = FormularioActividad(data={
             'titulo': 'Concierto',
             'categoria': Actividad.Categoria.MUSICA,
             'fecha_hora': '2026-12-04T19:30',
@@ -151,11 +153,11 @@ class ActividadFormTests(TestCase):
             'imagen_url': '',
         })
 
-        self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.cleaned_data['precio'], 0)
+        self.assertTrue(formulario.is_valid(), formulario.errors)
+        self.assertEqual(formulario.cleaned_data['precio'], 0)
 
-    def test_paid_plan_requires_a_price(self):
-        form = ActividadForm(data={
+    def test_plan_de_pago_necesita_precio(self):
+        formulario = FormularioActividad(data={
             'titulo': 'Concierto',
             'categoria': Actividad.Categoria.MUSICA,
             'fecha_hora': '2026-12-04T19:30',
@@ -165,22 +167,22 @@ class ActividadFormTests(TestCase):
             'imagen_url': '',
         })
 
-        self.assertFalse(form.is_valid())
-        self.assertIn('precio', form.errors)
+        self.assertFalse(formulario.is_valid())
+        self.assertIn('precio', formulario.errors)
 
 
-class CrearActividadViewTests(TestCase):
-    def test_post_without_client_side_storage_reports_error(self):
-        response = self.client.get(reverse('crear_actividad'))
+class CrearPruebasActividad(TestCase):
+    def test_envio_sin_almacenamiento_en_navegador_muestra_error(self):
+        respuesta = self.client.get(reverse('crear_actividad'))
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'proyecto/crear_actividad.html')
-        self.assertContains(response, 'type="datetime-local"')
-        self.assertContains(response, 'name="precio"')
-        self.assertContains(response, 'name="gratis"')
-        self.assertContains(response, 'name="imagen_url"')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, 'proyecto/crear_actividad.html')
+        self.assertContains(respuesta, 'type="datetime-local"')
+        self.assertContains(respuesta, 'name="precio"')
+        self.assertContains(respuesta, 'name="gratis"')
+        self.assertContains(respuesta, 'name="imagen_url"')
 
-        response = self.client.post(
+        respuesta = self.client.post(
             reverse('crear_actividad'),
             {
                 'titulo': 'Concierto',
@@ -194,5 +196,5 @@ class CrearActividadViewTests(TestCase):
             },
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Los planes se guardan en este navegador')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Los planes se guardan en este navegador')

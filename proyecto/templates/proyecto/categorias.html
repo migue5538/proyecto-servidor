@@ -9,50 +9,73 @@
     <script src="{% static 'proyecto/js/account.js' %}?v=7" defer></script>
 </head>
 <body data-categories-page>
-    <header class="hero hero-compact">
-        <div class="hero-inner">
-            <div class="hero-topbar">
-                <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-                <nav class="auth-links" aria-label="Cuenta" data-account-links>
+    <header class="portada portada-compacta">
+        <div class="contenido-portada">
+            <div class="barra-superior">
+                <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+                <nav class="enlaces-cuenta" aria-label="Cuenta" data-account-links>
                     <a href="{% url 'login' %}">Iniciar sesión</a>
                     <a href="{% url 'registro' %}">Crear cuenta</a>
                 </nav>
             </div>
-            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Categorías</p>
+            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Categorías</p>
             <h1>Descubre planes por categoría</h1>
-            <p class="hero-copy">Explora actividades y planes organizados por tus temáticas favoritas.</p>
-            <nav class="category-list" aria-label="Saltar a una categoría">
+            <p class="texto-portada">Explora actividades y planes organizados por tus temáticas favoritas.</p>
+            <nav class="lista-categorias" aria-label="Saltar a una categoría">
                 {% for categoria in categorias %}
-                    <a class="category-chip" href="#categoria-{{ categoria.slug }}">{{ categoria.nombre }}</a>
+                    <a
+                        class="etiqueta-categoria"
+                        href="#categoria-{{ categoria.identificador }}"
+                    >
+                        {{ categoria.nombre }}
+                    </a>
                 {% endfor %}
             </nav>
         </div>
     </header>
 
-    <main class="page-container">
+    <main class="contenedor-pagina">
         {% for categoria in categorias %}
-            <section class="section category-section" id="categoria-{{ categoria.slug }}" data-category-section="{{ categoria.slug }}" data-category-label="{{ categoria.nombre }}">
-                <div class="section-heading">
+            <section
+                class="seccion seccion-categoria"
+                id="categoria-{{ categoria.identificador }}"
+                data-category-section="{{ categoria.identificador }}"
+                data-category-label="{{ categoria.nombre }}"
+            >
+                <div class="encabezado-seccion">
                     <div>
-                        <p class="eyebrow">Categoría</p>
+                        <p class="antetitulo">Categoría</p>
                         <h2>{{ categoria.nombre }}</h2>
                     </div>
                 </div>
-                <div class="card-grid" data-category-plan-list>
+                <div class="rejilla-tarjetas" data-category-plan-list>
                     {% for actividad in categoria.actividades %}
-                        <article class="card activity-card">
-                            <div class="card-top">
-                                <span class="badge rating-badge">★ {{ actividad.puntuacion }} / 5</span>
+                        <article class="tarjeta tarjeta-actividad">
+                            <div class="encabezado-tarjeta">
+                                <span class="insignia insignia-puntuacion">★ {{ actividad.puntuacion }} / 5</span>
                             </div>
                             <h3>{{ actividad.nombre }}</h3>
-                            <p class="card-description">{{ actividad.descripcion }}</p>
-                            <button class="like-button" type="button" data-like-activity data-activity-id="{{ actividad.id }}" data-activity-name="{{ actividad.nombre }}" data-activity-description="{{ actividad.descripcion }}" aria-label="Añadir {{ actividad.nombre }} a favoritos">
+                            <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
+                            <button
+                                class="boton-favorito"
+                                type="button"
+                                data-like-activity
+                                data-activity-id="{{ actividad.id }}"
+                                data-activity-name="{{ actividad.nombre }}"
+                                data-activity-description="{{ actividad.descripcion }}"
+                                aria-label="Añadir {{ actividad.nombre }} a favoritos"
+                            >
                                 <span aria-hidden="true">♥</span> Me gusta
                             </button>
-                            <a class="card-link" href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">Ver actividad <span aria-hidden="true">→</span></a>
+                            <a
+                                class="enlace-tarjeta"
+                                href="{% url 'detalle_actividad' %}?id={{ actividad.id }}"
+                            >
+                                Ver actividad <span aria-hidden="true">→</span>
+                            </a>
                         </article>
                     {% endfor %}
-                    <p class="empty-state" data-category-empty hidden>Aún no hay planes en esta categoría.</p>
+                    <p class="estado-vacio" data-category-empty hidden>Aún no hay planes en esta categoría.</p>
                 </div>
             </section>
         {% endfor %}

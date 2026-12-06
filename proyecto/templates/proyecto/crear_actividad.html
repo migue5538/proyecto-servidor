@@ -8,26 +8,26 @@
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=2">
     <script src="{% static 'proyecto/js/account.js' %}?v=7" defer></script>
 </head>
-<body class="form-page">
-    <!-- Sector: cabecera del formulario para proponer un plan. -->
-    <header class="hero hero-compact">
-        <div class="hero-inner">
-            <a class="brand" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-            <p class="breadcrumb"><a href="{% url 'inicio' %}">Inicio</a> / Nuevo plan</p>
+<body class="pagina-formulario">
+    <header class="portada portada-compacta">
+        <div class="contenido-portada">
+            <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Nuevo plan</p>
             <h1>Añade un plan a Plan&Go</h1>
-            <p class="hero-copy">Comparte una idea y encuentra gente con quien disfrutarla.</p>
+            <p class="texto-portada">Comparte una idea y encuentra gente con quien disfrutarla.</p>
         </div>
     </header>
-    <!-- Sector: campos del plan y acciones del formulario. -->
-    <main class="page-container page-container-narrow">
-        <section class="card form-card">
-            <p class="form-intro">Cuéntanos los detalles para que otras personas puedan sumarse.</p>
-            <form class="plan-form" method="post" data-create-plan>
+    <main class="contenedor-pagina contenedor-pagina-estrecho">
+        <section class="tarjeta tarjeta-formulario">
+            <p class="introduccion-formulario">Cuéntanos los detalles para que otras personas puedan sumarse.</p>
+            <form class="formulario-plan" method="post" data-create-plan>
                 {% csrf_token %}
-                <p class="auth-message" data-plan-message role="status" aria-live="polite"></p>
-                {{ form.as_p }}
-                <div class="form-actions">
-                    <button class="button" type="submit">Guardar plan <span aria-hidden="true">→</span></button>
+                <p class="mensaje-acceso" data-plan-message role="status" aria-live="polite"></p>
+                {{ formulario.as_p }}
+                <div class="acciones-formulario">
+                    <button class="boton" type="submit">
+                        Guardar plan <span aria-hidden="true">→</span>
+                    </button>
                     <a href="{% url 'inicio' %}">Cancelar</a>
                 </div>
             </form>

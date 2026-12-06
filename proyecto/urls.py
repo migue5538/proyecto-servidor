@@ -10,6 +10,6 @@ urlpatterns = [
     path('perfil/', views.perfil, name='perfil'),
     path('zona-privada/', views.perfil, name='zona_privada'),
     path('actividad', views.detalle_actividad, name='detalle_actividad'),
-    path('plan/<int:plan_id>/', views.detalle_plan, name='detalle_plan'),
+    path('plan/<int:id_plan>/', views.detalle_plan, name='detalle_plan'),
     path('actividad/nueva/', views.crear_actividad, name='crear_actividad'),
 ]
