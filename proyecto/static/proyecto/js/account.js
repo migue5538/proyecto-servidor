@@ -1,7 +1,6 @@
 const CLAVE_USUARIOS = 'plango_usuarios';
 const CLAVE_USUARIO_ACTUAL = 'plango_usuario_actual';
 const CLAVE_PLANES = 'plango_planes';
-const CLAVE_FAVORITOS = 'plango_favoritos';
 const NOMBRES_CATEGORIAS = {
     musica: 'Música',
     deporte: 'Deporte',
@@ -37,15 +36,6 @@ function obtenerUsuarioActual() {
         return usuarios.find(usuario => usuario.usuario === nombreUsuario) || null;
     } catch (error) {
         return null;
-    }
-}
-
-function obtenerFavoritos() {
-    try {
-        const favoritos = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) || '[]');
-        return Array.isArray(favoritos) ? favoritos : [];
-    } catch (error) {
-        return [];
     }
 }
 
@@ -96,37 +86,15 @@ function normalizarIdsPlanes(planes) {
     let siguienteId = planes.reduce((idMaximo, plan) =>
         Number.isInteger(plan.id) && plan.id > idMaximo ? plan.id : idMaximo, 3
     );
-    const idsMigrados = new Map();
     planes.forEach((plan) => {
         if (!plan.descripcion_larga) {
             plan.descripcion_larga = plan.descripcion || '';
         }
         if (!Number.isInteger(plan.id) || plan.id <= 3) {
-            const idAnterior = plan.id;
             siguienteId += 1;
             plan.id = siguienteId;
-            if (Number.isInteger(idAnterior)) {
-                idsMigrados.set(idAnterior, plan.id);
-            }
         }
     });
-
-    if (idsMigrados.size > 0) {
-        let favoritos = [];
-        try {
-            favoritos = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) || '[]');
-        } catch (error) {
-            console.error('No se pudieron migrar los favoritos de los planes.', error);
-            return;
-        }
-        favoritos.forEach((favorito) => {
-            const coincidencia = /^plan-(\d+)$/.exec(favorito.id);
-            if (coincidencia && idsMigrados.has(Number(coincidencia[1]))) {
-                favorito.id = `plan-${idsMigrados.get(Number(coincidencia[1]))}`;
-            }
-        });
-        localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(favoritos));
-    }
 }
 
 function obtenerNombreCategoria(valor) {
@@ -175,19 +143,10 @@ function crearTarjetaPlan(
     });
 
     const descripcion = crearElemento('p', 'descripcion-tarjeta', plan.descripcion);
-    const botonFavorito = crearElemento('button', 'boton-favorito');
-    botonFavorito.type = 'button';
-    botonFavorito.dataset.likeActivity = '';
-    botonFavorito.dataset.activityId = `plan-${plan.id}`;
-    botonFavorito.dataset.activityName = plan.titulo;
-    botonFavorito.dataset.activityDescription = plan.descripcion;
-    botonFavorito.hidden = !usuarioActual;
-    botonFavorito.innerHTML = '<span aria-hidden="true">♥</span> Me gusta';
-
     const enlace = crearElemento('a', 'enlace-tarjeta', 'Ver plan →');
     enlace.href = `/plan/${plan.id}/`;
 
-    articulo.append(insignia, titulo, detalles, descripcion, botonFavorito, enlace);
+    articulo.append(insignia, titulo, detalles, descripcion, enlace);
     if (sePuedeEliminar) {
         const botonEliminar = crearElemento(
             'button',
@@ -223,12 +182,6 @@ function borrarPlan(idPlan, usuario) {
 
     planes.splice(indicePlan, 1);
     localStorage.setItem(CLAVE_PLANES, JSON.stringify(planes));
-
-    const favoritos = obtenerFavoritos();
-    localStorage.setItem(
-        CLAVE_FAVORITOS,
-        JSON.stringify(favoritos.filter(favorito => favorito.id !== `plan-${idPlan}`))
-    );
 }
 
 function cerrarSesion() {
@@ -378,42 +331,6 @@ document.querySelectorAll('[data-create-activity]').forEach((enlace) => {
             evento.preventDefault();
             window.location.href = '/login/';
         }
-    });
-});
-
-document.querySelectorAll('[data-like-activity]').forEach((boton) => {
-    if (!usuarioActual) {
-        boton.hidden = true;
-        return;
-    }
-
-    const idActividad = boton.dataset.activityId;
-    const estaMarcado = obtenerFavoritos().some(elemento =>
-        elemento.usuario === usuarioActual.usuario && elemento.id === idActividad
-    );
-    boton.classList.toggle('favorito-activo', estaMarcado);
-    boton.textContent = estaMarcado ? '♥ Me gusta' : '♡ Me gusta';
-
-    boton.addEventListener('click', () => {
-        const favoritosGuardados = obtenerFavoritos();
-
-        const indiceExistente = favoritosGuardados.findIndex(elemento =>
-            elemento.usuario === usuarioActual.usuario && elemento.id === idActividad
-        );
-
-        if (indiceExistente >= 0) {
-            favoritosGuardados.splice(indiceExistente, 1);
-        } else {
-            favoritosGuardados.push({
-                usuario: usuarioActual.usuario,
-                id: idActividad,
-                nombre: boton.dataset.activityName,
-                descripcion: boton.dataset.activityDescription,
-            });
-        }
-
-        localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(favoritosGuardados));
-        window.location.reload();
     });
 });
 
@@ -568,30 +485,6 @@ if (contenidoPrivado) {
             contenedorPlanes.appendChild(crearTarjetaPlan(plan, {sePuedeEliminar: true}));
         });
 
-        const contenedorFavoritos = document.querySelector('[data-profile-favorites]');
-        const mensajeFavoritosVacios = document.querySelector('[data-profile-favorites-empty]');
-        const misFavoritos = obtenerFavoritos().filter(elemento =>
-            elemento.usuario === usuarioActual.usuario
-        );
-
-        if (misFavoritos.length > 0 && mensajeFavoritosVacios) {
-            mensajeFavoritosVacios.remove();
-        }
-
-        misFavoritos.forEach((favorito) => {
-            const articulo = crearElemento('article', 'tarjeta tarjeta-actividad');
-            const titulo = crearElemento('h3', '', favorito.nombre);
-            const descripcion = crearElemento('p', 'descripcion-tarjeta', favorito.descripcion);
-            const enlace = crearElemento('a', 'enlace-tarjeta', 'Ver actividad →');
-            const coincidenciaPlan = /^plan-(\d+)$/.exec(String(favorito.id));
-            enlace.href = coincidenciaPlan
-                ? `/plan/${coincidenciaPlan[1]}/`
-                : `/actividad?id=${encodeURIComponent(favorito.id)}`;
-
-            articulo.append(titulo, descripcion, enlace);
-            contenedorFavoritos.appendChild(articulo);
-        });
-
         contenidoPrivado.hidden = false;
         if (mensajePrivado) {
             mensajePrivado.hidden = true;
@@ -612,7 +505,7 @@ document.querySelectorAll('[data-delete-account]').forEach((boton) => {
 
         const nombreUsuario = usuarioActual.usuario;
         const confirmacion = window.confirm(
-            `¿Eliminar la cuenta "${nombreUsuario}"? También se borrarán tus actividades y favoritos de este navegador. Esta acción no se puede deshacer.`
+            `¿Eliminar la cuenta "${nombreUsuario}"? También se borrarán tus actividades de este navegador. Esta acción no se puede deshacer.`
         );
         if (!confirmacion) {
             return;
@@ -622,16 +515,10 @@ document.querySelectorAll('[data-delete-account]').forEach((boton) => {
         try {
             const usuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS) || '[]');
             const planes = JSON.parse(localStorage.getItem(CLAVE_PLANES) || '[]');
-            const favoritos = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) || '[]');
-            if (![usuarios, planes, favoritos].every(Array.isArray)) {
+            if (![usuarios, planes].every(Array.isArray)) {
                 throw new Error('Los datos guardados no tienen el formato esperado.');
             }
 
-            const idsPlanesEliminados = new Set(
-                planes
-                    .filter(plan => plan.usuario === nombreUsuario)
-                    .map(plan => `plan-${plan.id}`)
-            );
             localStorage.setItem(
                 CLAVE_USUARIOS,
                 JSON.stringify(usuarios.filter(cuenta => cuenta.usuario !== nombreUsuario))
@@ -639,13 +526,6 @@ document.querySelectorAll('[data-delete-account]').forEach((boton) => {
             localStorage.setItem(
                 CLAVE_PLANES,
                 JSON.stringify(planes.filter(plan => plan.usuario !== nombreUsuario))
-            );
-            localStorage.setItem(
-                CLAVE_FAVORITOS,
-                JSON.stringify(favoritos.filter(favorito =>
-                    favorito.usuario !== nombreUsuario &&
-                    !idsPlanesEliminados.has(favorito.id)
-                ))
             );
             localStorage.removeItem(CLAVE_USUARIO_ACTUAL);
             window.location.replace('/');
@@ -698,14 +578,6 @@ document.querySelectorAll('[data-edit-username]').forEach((formulario) => {
                 }
             });
             localStorage.setItem(CLAVE_PLANES, JSON.stringify(planes));
-
-            const favoritos = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) || '[]');
-            favoritos.forEach((favorito) => {
-                if (favorito.usuario === usuarioAnterior) {
-                    favorito.usuario = nuevoUsuario;
-                }
-            });
-            localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(favoritos));
 
             mensaje.textContent = 'Usuario actualizado correctamente.';
             window.location.reload();

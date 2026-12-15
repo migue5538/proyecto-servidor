@@ -41,7 +41,38 @@ class PruebasInicio(TestCase):
     def test_inicio_muestra_boton_favorito(self):
         respuesta = self.client.get(reverse('inicio'))
 
-        self.assertContains(respuesta, 'data-like-activity')
+        self.assertContains(respuesta, 'method="post"')
+        self.assertContains(respuesta, reverse('alternar_favorito', args=[1]))
+
+    def test_alternar_favorito_guarda_y_quita_actividad_de_la_sesion(self):
+        url = reverse('alternar_favorito', args=[1])
+
+        respuesta = self.client.post(url, {'next': reverse('categorias')})
+        self.assertRedirects(respuesta, reverse('categorias'))
+        self.assertEqual(self.client.session['favoritos'], ['1'])
+
+        respuesta = self.client.post(url, {'next': reverse('categorias')})
+        self.assertRedirects(respuesta, reverse('categorias'))
+        self.assertEqual(self.client.session['favoritos'], [])
+
+    def test_alternar_favorito_rechaza_ids_que_no_existen(self):
+        respuesta = self.client.post(reverse('alternar_favorito', args=[999]))
+
+        self.assertEqual(respuesta.status_code, 404)
+
+    def test_alternar_favorito_solo_acepta_post(self):
+        respuesta = self.client.get(reverse('alternar_favorito', args=[1]))
+
+        self.assertEqual(respuesta.status_code, 405)
+
+    def test_destino_externo_no_se_usa_y_favorito_se_muestra_en_la_vista(self):
+        respuesta = self.client.post(
+            reverse('alternar_favorito', args=[1]),
+            {'next': 'https://example.com'},
+        )
+
+        self.assertRedirects(respuesta, reverse('inicio'))
+        self.assertContains(self.client.get(reverse('inicio')), '♥ Quitar me gusta')
 
     def test_perfil_muestra_elementos_privados(self):
         respuesta = self.client.get(reverse('perfil'))

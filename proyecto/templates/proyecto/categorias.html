@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Categorías - Plan&Go</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=5">
-    <script src="{% static 'proyecto/js/account.js' %}?v=7" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=6">
+    <script src="{% static 'proyecto/js/account.js' %}?v=8" defer></script>
 </head>
 <body data-categories-page>
     <header class="portada portada-compacta">
@@ -34,6 +34,10 @@
         </div>
     </header>
 
+    {% for message in messages %}
+        <p class="mensaje-acceso" role="status">{{ message }}</p>
+    {% endfor %}
+
     <main class="contenedor-pagina">
         {% for categoria in categorias %}
             <section
@@ -56,17 +60,16 @@
                             </div>
                             <h3>{{ actividad.nombre }}</h3>
                             <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
-                            <button
-                                class="boton-favorito"
-                                type="button"
-                                data-like-activity
-                                data-activity-id="{{ actividad.id }}"
-                                data-activity-name="{{ actividad.nombre }}"
-                                data-activity-description="{{ actividad.descripcion }}"
-                                aria-label="Añadir {{ actividad.nombre }} a favoritos"
-                            >
-                                <span aria-hidden="true">♥</span> Me gusta
-                            </button>
+                            <form method="post" action="{% url 'alternar_favorito' actividad.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'categorias' %}">
+                                <button
+                                    class="boton-favorito{% if actividad.id|stringformat:'s' in favoritos %} favorito-activo{% endif %}"
+                                    type="submit"
+                                >
+                                    {% if actividad.id|stringformat:'s' in favoritos %}♥ Quitar me gusta{% else %}♡ Me gusta{% endif %}
+                                </button>
+                            </form>
                             <a
                                 class="enlace-tarjeta"
                                 href="{% url 'detalle_actividad' %}?id={{ actividad.id }}"

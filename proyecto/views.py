@@ -1,5 +1,8 @@
+from django.contrib import messages
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods
 
 from .forms import FormularioActividad, FormularioInicioSesion, FormularioRegistro
 from .models import Actividad
@@ -63,6 +66,7 @@ def inicio(request):
         'puntuacion_media': puntuacion_media,
         'numero_planes': len(ACTIVIDADES),
         'categorias_disponibles': sorted(categorias),
+        'favoritos': request.session.get('favoritos', []),
     })
 
 
@@ -83,6 +87,7 @@ def categorias(request):
 
     return render(request, 'proyecto/categorias.html', {
         'categorias': categorias_disponibles,
+        'favoritos': request.session.get('favoritos', []),
     })
 
 
@@ -106,7 +111,37 @@ def _mostrar_pagina_cuenta(request, modo, clase_formulario):
 
 def perfil(request):
     # Muestra la página de perfil gestionada por el navegador.
-    return render(request, 'proyecto/perfil.html')
+    favoritos = request.session.get('favoritos', [])
+    actividades_favoritas = [
+        actividad for actividad in ACTIVIDADES
+        if str(actividad['id']) in favoritos
+    ]
+    return render(request, 'proyecto/perfil.html', {
+        'actividades_favoritas': actividades_favoritas,
+    })
+
+
+@require_http_methods(["POST"])
+def alternar_favorito(request, pk):
+    if not any(str(actividad['id']) == str(pk) for actividad in ACTIVIDADES):
+        raise Http404('Actividad no encontrada')
+
+    favoritos = request.session.get('favoritos', [])
+    pk_str = str(pk)
+    if pk_str in favoritos:
+        favoritos.remove(pk_str)
+        messages.info(request, 'Quitado de favoritos.')
+    else:
+        favoritos.append(pk_str)
+        messages.success(request, 'Añadido a favoritos.')
+    request.session['favoritos'] = favoritos
+    destino = request.POST.get('next', '')
+    if destino and url_has_allowed_host_and_scheme(
+        destino,
+        allowed_hosts={request.get_host()},
+    ):
+        return redirect(destino)
+    return redirect('inicio')
 
 
 def detalle_actividad(request):
