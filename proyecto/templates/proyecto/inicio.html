@@ -5,14 +5,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=7">
-    <script src="{% static 'proyecto/js/account.js' %}?v=9" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=10">
+    <script src="{% static 'proyecto/js/account.js' %}?v=12" defer></script>
 </head>
 <body data-home-page>
     <header class="portada">
         <div class="contenido-portada">
             <div class="barra-superior">
-                <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+                <div class="grupo-marca">
+                    <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+                    <div class="buscador-topbar" data-search-section>
+                        <button type="button" class="boton-buscador-icono" data-search-toggle aria-expanded="false" aria-label="Buscar actividad">
+                            <svg class="icono-buscador-boton" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                                <line x1="20" y1="20" x2="15.4" y2="15.4"></line>
+                            </svg>
+                        </button>
+                        <div class="buscador-desplegable" data-search-expand hidden>
+                            <label class="etiqueta-buscador-desplegable" for="buscador-actividades">Busca una actividad</label>
+                            <div class="campo-buscador-envoltorio">
+                                <svg class="icono-buscador" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                                    <line x1="20" y1="20" x2="15.4" y2="15.4"></line>
+                                </svg>
+                                <input
+                                    type="search"
+                                    id="buscador-actividades"
+                                    class="campo-buscador"
+                                    placeholder="Nombre de la actividad..."
+                                    autocomplete="off"
+                                    data-search-input
+                                >
+                                <button type="button" class="boton-limpiar-buscador" data-search-clear hidden aria-label="Borrar búsqueda">✕</button>
+                            </div>
+                            <div class="panel-buscador" data-search-panel hidden></div>
+                        </div>
+                    </div>
+                </div>
                 <a class="enlace-barra-superior" href="{% url 'categorias' %}">Categorías</a>
                 <nav class="enlaces-cuenta" aria-label="Cuenta" data-account-links>
                     <a href="{% url 'login' %}">Iniciar sesión</a>
@@ -22,6 +51,7 @@
             <p class="antetitulo">Ideas para disfrutar juntos</p>
             <h1 data-home-title>{{ titulo }}</h1>
             <p class="texto-portada" data-guest-greeting>Bienvenido a Plan&Go. Descubre planes y encuentra nuevas experiencias.</p>
+
             <div class="resumen-inicio" data-home-stats>
                 <article class="tarjeta-resumen-inicio">
                     <span
@@ -57,7 +87,19 @@
         <p class="toast-favorito{% if message.tags == 'info' %} toast-favorito-quitado{% endif %}" role="status" data-toast>{{ message }}</p>
     {% endfor %}
 
+    {{ actividades|json_script:"datos-actividades" }}
+
     <main class="contenedor-pagina">
+        <section class="seccion" data-recent-views-section hidden>
+            <div class="encabezado-seccion">
+                <div>
+                    <p class="antetitulo">Tu historial</p>
+                    <h2>Vistos recientemente</h2>
+                </div>
+            </div>
+            <div class="rejilla-tarjetas" data-recent-views-list></div>
+        </section>
+
         <section class="seccion">
             <div class="encabezado-seccion">
                 <div>

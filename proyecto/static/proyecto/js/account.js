@@ -1,6 +1,8 @@
 const CLAVE_USUARIOS = 'plango_usuarios';
 const CLAVE_USUARIO_ACTUAL = 'plango_usuario_actual';
 const CLAVE_PLANES = 'plango_planes';
+const CLAVE_BUSQUEDAS = 'plango_busquedas_recientes';
+const CLAVE_VISTOS = 'plango_vistos_recientemente';
 const NOMBRES_CATEGORIAS = {
     musica: 'Música',
     deporte: 'Deporte',
@@ -37,6 +39,47 @@ function obtenerUsuarioActual() {
     } catch (error) {
         return null;
     }
+}
+
+function obtenerBusquedasRecientes() {
+    try {
+        const busquedas = JSON.parse(localStorage.getItem(CLAVE_BUSQUEDAS) || '[]');
+        return Array.isArray(busquedas) ? busquedas : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function guardarBusquedaReciente(texto) {
+    const consulta = texto.trim();
+    if (!consulta) {
+        return;
+    }
+
+    const busquedas = obtenerBusquedasRecientes().filter(
+        (item) => item.toLowerCase() !== consulta.toLowerCase()
+    );
+    busquedas.unshift(consulta);
+    localStorage.setItem(CLAVE_BUSQUEDAS, JSON.stringify(busquedas.slice(0, 3)));
+}
+
+function obtenerVistosRecientemente() {
+    try {
+        const vistos = JSON.parse(localStorage.getItem(CLAVE_VISTOS) || '[]');
+        return Array.isArray(vistos) ? vistos : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function registrarVistoReciente(actividad) {
+    if (!actividad || actividad.id === undefined) {
+        return;
+    }
+
+    const vistos = obtenerVistosRecientemente().filter((item) => item.id !== actividad.id);
+    vistos.unshift(actividad);
+    localStorage.setItem(CLAVE_VISTOS, JSON.stringify(vistos.slice(0, 6)));
 }
 
 function tieneFechaPlan(valor) {
@@ -262,6 +305,158 @@ if (paginaInicio && usuarioActual) {
     }
     if (saludoInvitado) {
         saludoInvitado.hidden = true;
+    }
+}
+
+const campoBuscador = document.querySelector('[data-search-input]');
+if (paginaInicio && campoBuscador) {
+    const seccionBuscador = document.querySelector('[data-search-section]');
+    const botonBuscadorToggle = document.querySelector('[data-search-toggle]');
+    const buscadorDesplegable = document.querySelector('[data-search-expand]');
+    const panelBuscador = document.querySelector('[data-search-panel]');
+    const botonLimpiarBuscador = document.querySelector('[data-search-clear]');
+    const datosActividadesElemento = document.getElementById('datos-actividades');
+    let actividadesDisponibles = [];
+    try {
+        actividadesDisponibles = datosActividadesElemento
+            ? JSON.parse(datosActividadesElemento.textContent)
+            : [];
+    } catch (error) {
+        actividadesDisponibles = [];
+    }
+
+    const crearResultadoBusqueda = (actividad) => {
+        const enlace = crearElemento('a', 'resultado-buscador');
+        enlace.href = `/actividad?id=${actividad.id}`;
+        enlace.append(
+            crearElemento('span', 'resultado-buscador-nombre', actividad.nombre),
+            crearElemento('span', 'etiqueta-categoria', actividad.categoria)
+        );
+        enlace.addEventListener('click', () => guardarBusquedaReciente(campoBuscador.value));
+        return enlace;
+    };
+
+    const mostrarBusquedasRecientes = () => {
+        const busquedas = obtenerBusquedasRecientes();
+        panelBuscador.replaceChildren();
+        if (!busquedas.length) {
+            panelBuscador.hidden = true;
+            return;
+        }
+
+        panelBuscador.appendChild(
+            crearElemento('p', 'panel-buscador-titulo', 'Búsquedas recientes')
+        );
+        busquedas.forEach((texto) => {
+            const boton = crearElemento('button', 'sugerencia-buscador', texto);
+            boton.type = 'button';
+            boton.addEventListener('click', () => {
+                campoBuscador.value = texto;
+                filtrarActividades(texto);
+                campoBuscador.focus();
+            });
+            panelBuscador.appendChild(boton);
+        });
+        panelBuscador.hidden = false;
+    };
+
+    const filtrarActividades = (texto) => {
+        botonLimpiarBuscador.hidden = !texto;
+        const consulta = texto.trim().toLowerCase();
+        if (!consulta) {
+            mostrarBusquedasRecientes();
+            return;
+        }
+
+        const coincidencias = actividadesDisponibles.filter((actividad) =>
+            actividad.nombre.toLowerCase().includes(consulta)
+        );
+        panelBuscador.replaceChildren();
+        if (!coincidencias.length) {
+            panelBuscador.appendChild(
+                crearElemento('p', 'panel-buscador-vacio', 'No se encontraron actividades.')
+            );
+        } else {
+            coincidencias.forEach((actividad) =>
+                panelBuscador.appendChild(crearResultadoBusqueda(actividad))
+            );
+        }
+        panelBuscador.hidden = false;
+    };
+
+    campoBuscador.addEventListener('input', () => filtrarActividades(campoBuscador.value));
+    campoBuscador.addEventListener('focus', () => filtrarActividades(campoBuscador.value));
+    campoBuscador.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Enter') {
+            evento.preventDefault();
+            guardarBusquedaReciente(campoBuscador.value);
+            mostrarBusquedasRecientes();
+        }
+    });
+    botonLimpiarBuscador.addEventListener('click', () => {
+        campoBuscador.value = '';
+        campoBuscador.focus();
+        filtrarActividades('');
+    });
+
+    const abrirBuscador = () => {
+        buscadorDesplegable.hidden = false;
+        botonBuscadorToggle.setAttribute('aria-expanded', 'true');
+    };
+    const cerrarBuscador = () => {
+        buscadorDesplegable.hidden = true;
+        panelBuscador.hidden = true;
+        botonBuscadorToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    botonBuscadorToggle.addEventListener('click', () => {
+        if (buscadorDesplegable.hidden) {
+            abrirBuscador();
+            campoBuscador.focus();
+        } else {
+            cerrarBuscador();
+        }
+    });
+    seccionBuscador.addEventListener('mouseenter', abrirBuscador);
+    seccionBuscador.addEventListener('mouseleave', () => {
+        if (document.activeElement !== campoBuscador) {
+            cerrarBuscador();
+        }
+    });
+    document.addEventListener('click', (evento) => {
+        if (!evento.target.closest('[data-search-section]')) {
+            cerrarBuscador();
+        }
+    });
+}
+
+const seccionVistosRecientes = document.querySelector('[data-recent-views-section]');
+if (paginaInicio && seccionVistosRecientes) {
+    const vistos = obtenerVistosRecientemente();
+    if (vistos.length) {
+        const listaVistos = document.querySelector('[data-recent-views-list]');
+        vistos.forEach((actividad) => {
+            const articulo = crearElemento('article', 'tarjeta tarjeta-actividad');
+            articulo.append(
+                crearElemento('span', 'insignia', actividad.categoria),
+                crearElemento('h3', '', actividad.nombre),
+                crearElemento('p', 'descripcion-tarjeta', actividad.descripcion)
+            );
+            const enlace = crearElemento('a', 'enlace-tarjeta', 'Ver actividad →');
+            enlace.href = `/actividad?id=${actividad.id}`;
+            articulo.appendChild(enlace);
+            listaVistos.appendChild(articulo);
+        });
+        seccionVistosRecientes.hidden = false;
+    }
+}
+
+const datosActividadVistaElemento = document.getElementById('datos-actividad-vista');
+if (datosActividadVistaElemento) {
+    try {
+        registrarVistoReciente(JSON.parse(datosActividadVistaElemento.textContent));
+    } catch (error) {
+        console.error('No se pudo registrar la actividad vista.', error);
     }
 }
 
