@@ -506,6 +506,35 @@ textarea:focus-visible {
     font-weight: 650;
 }
 
+.toast-favorito {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: var(--marca-oscura);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 650;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    animation: toast-desvanecer 3s ease forwards;
+    pointer-events: none;
+}
+
+.toast-favorito-quitado {
+    background: #b74f43;
+}
+
+@keyframes toast-desvanecer {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-0.5rem); }
+    7% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    87% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 .enlace-alternativo-cuenta {
     margin: 1.25rem 0 0;
     color: var(--texto-secundario);

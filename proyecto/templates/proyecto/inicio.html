@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=6">
-    <script src="{% static 'proyecto/js/account.js' %}?v=8" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=7">
+    <script src="{% static 'proyecto/js/account.js' %}?v=9" defer></script>
 </head>
 <body data-home-page>
     <header class="portada">
@@ -54,7 +54,7 @@
     </header>
 
     {% for message in messages %}
-        <p class="mensaje-acceso" role="status">{{ message }}</p>
+        <p class="toast-favorito{% if message.tags == 'info' %} toast-favorito-quitado{% endif %}" role="status" data-toast>{{ message }}</p>
     {% endfor %}
 
     <main class="contenedor-pagina">
@@ -82,7 +82,7 @@
                         </div>
                         <h3>{{ actividad.nombre }}</h3>
                         <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
-                        <form method="post" action="{% url 'alternar_favorito' actividad.id %}">
+                        <form method="post" action="{% url 'alternar_favorito' actividad.id %}" data-favorite-form>
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{% url 'inicio' %}">
                             <button

@@ -325,6 +325,43 @@ if (paginaCategorias) {
     });
 }
 
+function mostrarToast(texto, esFavorito = true) {
+    document.querySelectorAll('[data-toast]').forEach((toast) => toast.remove());
+
+    const clases = esFavorito ? 'toast-favorito' : 'toast-favorito toast-favorito-quitado';
+    const toast = crearElemento('p', clases, texto);
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('data-toast', '');
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+document.querySelectorAll('[data-favorite-form]').forEach((formulario) => {
+    formulario.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+
+        const boton = formulario.querySelector('.boton-favorito');
+        fetch(formulario.action, {
+            method: 'POST',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            body: new FormData(formulario),
+        })
+            .then((respuesta) => respuesta.json())
+            .then((datos) => {
+                boton.classList.toggle('favorito-activo', datos.favorito);
+                boton.textContent = datos.favorito ? '♥ Quitar me gusta' : '♡ Me gusta';
+                mostrarToast(datos.mensaje, datos.favorito);
+            })
+            .catch(() => {
+                formulario.submit();
+            });
+    });
+});
+
+document.querySelectorAll('[data-toast]').forEach((toast) => {
+    setTimeout(() => toast.remove(), 3000);
+});
+
 document.querySelectorAll('[data-create-activity]').forEach((enlace) => {
     enlace.addEventListener('click', (evento) => {
         if (!usuarioActual) {

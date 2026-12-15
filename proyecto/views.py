@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
@@ -130,11 +130,21 @@ def alternar_favorito(request, pk):
     pk_str = str(pk)
     if pk_str in favoritos:
         favoritos.remove(pk_str)
-        messages.info(request, 'Quitado de favoritos.')
+        es_favorito = False
+        mensaje = 'Quitado de favoritos.'
     else:
         favoritos.append(pk_str)
-        messages.success(request, 'Añadido a favoritos.')
+        es_favorito = True
+        mensaje = 'Añadido a favoritos.'
     request.session['favoritos'] = favoritos
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'favorito': es_favorito, 'mensaje': mensaje})
+
+    if es_favorito:
+        messages.success(request, mensaje)
+    else:
+        messages.info(request, mensaje)
     destino = request.POST.get('next', '')
     if destino and url_has_allowed_host_and_scheme(
         destino,
