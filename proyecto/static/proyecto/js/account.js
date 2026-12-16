@@ -27,6 +27,44 @@ function obtenerInicialUsuario(usuario) {
     return usuario.nombre.trim().charAt(0).toUpperCase();
 }
 
+function obtenerUsuarios() {
+    try {
+        const usuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS) || '[]');
+        return Array.isArray(usuarios) ? usuarios : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function urlPerfilPublico(nombreUsuario) {
+    return `/usuario/${encodeURIComponent(nombreUsuario)}/`;
+}
+
+function crearAvatarMini(usuario, nombreUsuario) {
+    const avatar = crearElemento('span', 'avatar-autor');
+    if (usuario && usuario.foto_perfil) {
+        const imagen = crearElemento('img');
+        imagen.src = usuario.foto_perfil;
+        imagen.alt = '';
+        avatar.appendChild(imagen);
+    } else {
+        const nombre = (usuario && usuario.nombre) || nombreUsuario || '?';
+        avatar.textContent = nombre.trim().charAt(0).toUpperCase();
+    }
+    return avatar;
+}
+
+// Línea "Creado por @usuario" con enlace a su perfil público.
+function crearAutorPlan(nombreUsuario) {
+    const autor = crearElemento('p', 'autor-plan', 'Creado por ');
+    const usuario = obtenerUsuarios().find(cuenta => cuenta.usuario === nombreUsuario);
+    const enlace = crearElemento('a', 'enlace-autor');
+    enlace.href = urlPerfilPublico(nombreUsuario);
+    enlace.append(crearAvatarMini(usuario, nombreUsuario), crearElemento('span', '', `@${nombreUsuario}`));
+    autor.appendChild(enlace);
+    return autor;
+}
+
 function obtenerUsuarioActual() {
     const nombreUsuario = localStorage.getItem(CLAVE_USUARIO_ACTUAL);
     if (!nombreUsuario) {
@@ -160,6 +198,68 @@ function obtenerPlanes() {
     return planes;
 }
 
+function obtenerLikesPlan(plan) {
+    return Array.isArray(plan.likes) ? plan.likes : [];
+}
+
+function textoContadorLikes(total) {
+    return `♥ ${total} me gusta`;
+}
+
+// Da o quita el like del usuario a un plan y devuelve el estado nuevo.
+function alternarLikePlan(idPlan, nombreUsuario) {
+    const planes = obtenerPlanes();
+    const plan = planes.find(elemento => elemento.id === idPlan);
+    if (!plan || plan.usuario === nombreUsuario) {
+        return null;
+    }
+
+    const likes = obtenerLikesPlan(plan).filter(usuario => usuario !== nombreUsuario);
+    const leGusta = likes.length === obtenerLikesPlan(plan).length;
+    if (leGusta) {
+        likes.push(nombreUsuario);
+    }
+    plan.likes = likes;
+    localStorage.setItem(CLAVE_PLANES, JSON.stringify(planes));
+    return {leGusta, total: likes.length};
+}
+
+// Contador de likes visible para todos y botón solo para otros usuarios.
+function crearZonaLikes(plan) {
+    const zona = crearElemento('div', 'likes-plan');
+    const likes = obtenerLikesPlan(plan);
+    const contador = crearElemento('span', 'contador-likes', textoContadorLikes(likes.length));
+    contador.setAttribute('aria-live', 'polite');
+
+    const esPropio = usuarioActual && usuarioActual.usuario === plan.usuario;
+    if (!esPropio) {
+        const leGusta = Boolean(usuarioActual) && likes.includes(usuarioActual.usuario);
+        const boton = crearElemento('button', 'boton-favorito', leGusta ? '♥ Quitar me gusta' : '♡ Me gusta');
+        boton.type = 'button';
+        boton.classList.toggle('favorito-activo', leGusta);
+        boton.addEventListener('click', () => {
+            if (!usuarioActual) {
+                window.location.href = '/login/';
+                return;
+            }
+            const resultado = alternarLikePlan(plan.id, usuarioActual.usuario);
+            if (!resultado) {
+                return;
+            }
+            boton.classList.toggle('favorito-activo', resultado.leGusta);
+            boton.textContent = resultado.leGusta ? '♥ Quitar me gusta' : '♡ Me gusta';
+            contador.textContent = textoContadorLikes(resultado.total);
+            mostrarToast(
+                resultado.leGusta ? 'Te gusta este plan.' : 'Ya no te gusta este plan.',
+                resultado.leGusta
+            );
+        });
+        zona.appendChild(boton);
+    }
+    zona.appendChild(contador);
+    return zona;
+}
+
 function crearTarjetaPlan(
     plan,
     {nombreCategoria = obtenerNombreCategoria(plan.categoria), sePuedeEliminar = false} = {}
@@ -189,7 +289,15 @@ function crearTarjetaPlan(
     const enlace = crearElemento('a', 'enlace-tarjeta', 'Ver plan →');
     enlace.href = `/plan/${plan.id}/`;
 
-    articulo.append(insignia, titulo, detalles, descripcion, enlace);
+    articulo.append(insignia, titulo);
+    if (plan.usuario) {
+        articulo.appendChild(crearAutorPlan(plan.usuario));
+    }
+    articulo.append(detalles, descripcion);
+    if (plan.usuario) {
+        articulo.appendChild(crearZonaLikes(plan));
+    }
+    articulo.appendChild(enlace);
     if (sePuedeEliminar) {
         const botonEliminar = crearElemento(
             'button',
@@ -518,6 +626,80 @@ if (paginaCategorias) {
         const mensajeVacio = seccion.querySelector('[data-category-empty]');
         mensajeVacio.hidden = seccion.querySelectorAll('.tarjeta').length > 0;
     });
+
+    // Filtro por categoría sin recargar la página.
+    const filtros = Array.from(document.querySelectorAll('[data-category-filter]'));
+    const aplicarFiltro = (categoria) => {
+        seccionesCategorias.forEach((seccion) => {
+            seccion.hidden = Boolean(categoria) && seccion.dataset.categorySection !== categoria;
+        });
+        filtros.forEach((filtro) => {
+            const activo = filtro.dataset.categoryFilter === categoria;
+            filtro.classList.toggle('etiqueta-categoria-activa', activo);
+            if (activo) {
+                filtro.setAttribute('aria-current', 'true');
+            } else {
+                filtro.removeAttribute('aria-current');
+            }
+        });
+        document.querySelectorAll('[data-favorite-form] [name="next"]').forEach((campo) => {
+            campo.value = categoria ? `/categorias/?categoria=${categoria}` : '/categorias/';
+        });
+    };
+    filtros.forEach((filtro) => {
+        filtro.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            const categoria = filtro.dataset.categoryFilter;
+            aplicarFiltro(categoria);
+            history.replaceState(null, '', categoria ? `?categoria=${categoria}` : window.location.pathname);
+        });
+    });
+}
+
+// Perfil público de otro usuario (solo lectura).
+const datosPerfilPublico = document.getElementById('datos-perfil-publico');
+if (datosPerfilPublico) {
+    const nombreUsuario = JSON.parse(datosPerfilPublico.textContent);
+    const usuario = obtenerUsuarios().find(cuenta => cuenta.usuario === nombreUsuario);
+    const planesUsuario = obtenerPlanes().filter(plan => plan.usuario === nombreUsuario);
+
+    if (!usuario && !planesUsuario.length) {
+        document.querySelector('[data-public-not-found]').hidden = false;
+        document.querySelector('[data-public-heading]').textContent = 'Error 404';
+        document.querySelector('[data-public-subtitle]').textContent =
+            `El usuario @${nombreUsuario} no existe.`;
+        document.title = 'Usuario no encontrado - Plan&Go';
+    } else {
+        const nombreVisible = (usuario && usuario.nombre) || nombreUsuario;
+        const fotoPublica = document.querySelector('[data-public-photo]');
+        const inicialPublica = document.querySelector('[data-public-initial]');
+        if (usuario && usuario.foto_perfil) {
+            fotoPublica.src = usuario.foto_perfil;
+            fotoPublica.hidden = false;
+            inicialPublica.hidden = true;
+        } else {
+            inicialPublica.textContent = nombreVisible.trim().charAt(0).toUpperCase();
+        }
+        document.querySelector('[data-public-name]').textContent = nombreVisible;
+        document.querySelector('[data-public-username]').textContent = nombreUsuario;
+        document.querySelector('[data-public-full-name]').textContent = nombreVisible;
+        document.querySelector('[data-public-plan-count]').textContent = planesUsuario.length;
+
+        const contenedorPlanesPublicos = document.querySelector('[data-public-plans]');
+        if (planesUsuario.length) {
+            document.querySelector('[data-public-plans-empty]').remove();
+        }
+        planesUsuario.forEach((plan) => {
+            const tarjeta = crearTarjetaPlan(plan);
+            tarjeta.querySelector('.autor-plan')?.remove();
+            contenedorPlanesPublicos.appendChild(tarjeta);
+        });
+
+        if (usuarioActual && usuarioActual.usuario === nombreUsuario) {
+            document.querySelector('[data-public-own-profile]').hidden = false;
+        }
+        document.querySelector('[data-public-profile]').hidden = false;
+    }
 }
 
 function mostrarToast(texto, esFavorito = true) {
@@ -714,7 +896,9 @@ if (contenidoPrivado) {
         }
 
         misPlanes.forEach((plan) => {
-            contenedorPlanes.appendChild(crearTarjetaPlan(plan, {sePuedeEliminar: true}));
+            const tarjeta = crearTarjetaPlan(plan, {sePuedeEliminar: true});
+            tarjeta.querySelector('.autor-plan')?.remove();
+            contenedorPlanes.appendChild(tarjeta);
         });
 
         contenidoPrivado.hidden = false;
@@ -755,10 +939,13 @@ document.querySelectorAll('[data-delete-account]').forEach((boton) => {
                 CLAVE_USUARIOS,
                 JSON.stringify(usuarios.filter(cuenta => cuenta.usuario !== nombreUsuario))
             );
-            localStorage.setItem(
-                CLAVE_PLANES,
-                JSON.stringify(planes.filter(plan => plan.usuario !== nombreUsuario))
-            );
+            const planesRestantes = planes.filter(plan => plan.usuario !== nombreUsuario);
+            planesRestantes.forEach((plan) => {
+                if (Array.isArray(plan.likes)) {
+                    plan.likes = plan.likes.filter(usuario => usuario !== nombreUsuario);
+                }
+            });
+            localStorage.setItem(CLAVE_PLANES, JSON.stringify(planesRestantes));
             localStorage.removeItem(CLAVE_USUARIO_ACTUAL);
             window.location.replace('/');
         } catch (error) {
@@ -807,6 +994,11 @@ document.querySelectorAll('[data-edit-username]').forEach((formulario) => {
             planes.forEach((plan) => {
                 if (plan.usuario === usuarioAnterior) {
                     plan.usuario = nuevoUsuario;
+                }
+                if (Array.isArray(plan.likes)) {
+                    plan.likes = plan.likes.map(usuario =>
+                        usuario === usuarioAnterior ? nuevoUsuario : usuario
+                    );
                 }
             });
             localStorage.setItem(CLAVE_PLANES, JSON.stringify(planes));

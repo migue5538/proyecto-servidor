@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Categorías - Plan&Go</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=10">
-    <script src="{% static 'proyecto/js/account.js' %}?v=12" defer></script>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
+    <script src="{% static 'proyecto/js/account.js' %}?v=15" defer></script>
 </head>
 <body data-categories-page>
     <header class="portada portada-compacta">
@@ -21,11 +21,21 @@
             <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Categorías</p>
             <h1>Descubre planes por categoría</h1>
             <p class="texto-portada">Explora actividades y planes organizados por tus temáticas favoritas.</p>
-            <nav class="lista-categorias" aria-label="Saltar a una categoría">
+            <nav class="lista-categorias filtro-categorias" aria-label="Filtrar por categoría">
+                <a
+                    class="etiqueta-categoria{% if not categoria_activa %} etiqueta-categoria-activa{% endif %}"
+                    href="{% url 'categorias' %}"
+                    data-category-filter=""
+                    {% if not categoria_activa %}aria-current="true"{% endif %}
+                >
+                    Todas
+                </a>
                 {% for categoria in categorias %}
                     <a
-                        class="etiqueta-categoria"
-                        href="#categoria-{{ categoria.identificador }}"
+                        class="etiqueta-categoria{% if categoria_activa == categoria.identificador %} etiqueta-categoria-activa{% endif %}"
+                        href="?categoria={{ categoria.identificador }}"
+                        data-category-filter="{{ categoria.identificador }}"
+                        {% if categoria_activa == categoria.identificador %}aria-current="true"{% endif %}
                     >
                         {{ categoria.nombre }}
                     </a>
@@ -45,6 +55,7 @@
                 id="categoria-{{ categoria.identificador }}"
                 data-category-section="{{ categoria.identificador }}"
                 data-category-label="{{ categoria.nombre }}"
+                {% if categoria.oculta %}hidden{% endif %}
             >
                 <div class="encabezado-seccion">
                     <div>
@@ -59,10 +70,11 @@
                                 <span class="insignia insignia-puntuacion">★ {{ actividad.puntuacion }} / 5</span>
                             </div>
                             <h3>{{ actividad.nombre }}</h3>
+                            <p class="autor-plan">Creado por <span class="autor-plan-equipo">Plan&amp;Go</span></p>
                             <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
                             <form method="post" action="{% url 'alternar_favorito' actividad.id %}" data-favorite-form>
                                 {% csrf_token %}
-                                <input type="hidden" name="next" value="{% url 'categorias' %}">
+                                <input type="hidden" name="next" value="{% url 'categorias' %}{% if categoria_activa %}?categoria={{ categoria_activa }}{% endif %}">
                                 <button
                                     class="boton-favorito{% if actividad.id|stringformat:'s' in favoritos %} favorito-activo{% endif %}"
                                     type="submit"

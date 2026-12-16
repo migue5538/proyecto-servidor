@@ -1,0 +1,16 @@
+{# Bloque reutilizable de error 404. Variables: titulo_error, texto_error, atributos. #}
+<section class="tarjeta tarjeta-error" {{ atributos|default:'' }} role="alert">
+    <svg class="ilustracion-error" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="52" cy="52" r="32"></circle>
+        <line x1="76" y1="76" x2="104" y2="104"></line>
+        <path d="M42 44a10 10 0 1 1 14 9c-3 1.5-4 3.5-4 6"></path>
+        <circle cx="52" cy="68" r="0.5" stroke-width="7"></circle>
+    </svg>
+    <p class="codigo-error" aria-hidden="true">404</p>
+    <h2>{{ titulo_error|default:'Página no encontrada' }}</h2>
+    <p class="descripcion-tarjeta">{{ texto_error|default:'Lo que buscas no existe o ya no está disponible.' }}</p>
+    <div class="acciones-error">
+        <a class="boton" href="{% url 'inicio' %}">Volver al inicio</a>
+        <a class="boton boton-claro" href="{% url 'categorias' %}">Explorar categorías</a>
+    </div>
+</section>

@@ -958,3 +958,132 @@ textarea:focus-visible {
 .resultado-buscador-nombre {
     font-weight: 650;
 }
+
+.filtro-categorias .etiqueta-categoria {
+    border: 2px solid transparent;
+    transition: background 0.2s, color 0.2s;
+}
+
+.filtro-categorias .etiqueta-categoria:hover {
+    background: #ffffff;
+}
+
+.filtro-categorias .etiqueta-categoria-activa,
+.filtro-categorias .etiqueta-categoria-activa:hover {
+    color: #ffffff;
+    background: var(--marca);
+    border-color: #ffffff;
+}
+
+.tarjeta .autor-plan {
+    margin: 0 0 0.35rem;
+    color: var(--texto-secundario);
+    font-size: 0.85rem;
+}
+
+.autor-plan-equipo {
+    color: var(--marca-oscura);
+    font-weight: 750;
+}
+
+.enlace-autor {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 750;
+    text-transform: none;
+}
+
+.avatar-autor {
+    display: inline-grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    color: #ffffff;
+    background: var(--marca);
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    overflow: hidden;
+}
+
+.avatar-autor img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.insignia-observador {
+    margin-top: 0.5rem;
+    color: #725219;
+    background: #fff3d8;
+}
+
+.tarjeta-error {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2.5rem 1.75rem;
+    text-align: center;
+}
+
+.tarjeta-error[hidden] {
+    display: none;
+}
+
+.ilustracion-error {
+    width: 5.5rem;
+    height: 5.5rem;
+    color: var(--marca);
+}
+
+.codigo-error {
+    margin: 0.25rem 0 0;
+    background: linear-gradient(118deg, #19364b 0%, #176f70 60%, var(--acento) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(4rem, 14vw, 6.5rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 1;
+}
+
+.tarjeta-error h2 {
+    margin: 0.5rem 0 0.25rem;
+    letter-spacing: -0.02em;
+}
+
+.acciones-error {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.boton-claro {
+    color: var(--marca-oscura);
+    background: #e7f4ef;
+}
+
+.boton-claro:hover {
+    color: #ffffff;
+}
+
+.likes-plan {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.likes-plan .boton-favorito {
+    margin-top: 0;
+}
+
+.contador-likes {
+    color: var(--coral);
+    font-size: 0.9rem;
+    font-weight: 750;
+}

@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 16/12/2026
+
+- Filtro por categorías en Categorías, con los planes de todos los usuarios y quién los creó.
+- Perfil público de solo lectura (`/usuario/<nombre>/`) y pantalla 404 personalizada.
+- Likes con contador en los planes de otros usuarios (guardados en `localStorage`, sin base de datos).
+- Verificado en navegador y con 26 pruebas.
+
 ## 15/12/2026
 
 - Favoritos con avisos flotantes; se añadieron buscador y sección de actividad reciente.

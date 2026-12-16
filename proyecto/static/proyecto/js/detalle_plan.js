@@ -1,17 +1,8 @@
-const CLAVE_PLANES = 'plango_planes';
-const NOMBRES_CATEGORIAS = {
-    musica: 'Música',
-    deporte: 'Deporte',
-    gastronomia: 'Gastronomía',
-    videojuegos: 'Videojuegos',
-    cultura: 'Cultura',
-    otros: 'Otros',
-};
+// Usa las constantes y funciones de account.js, que se carga antes.
 const idPlan = Number(document.body.dataset.planId);
 let plan;
 try {
-    const planes = JSON.parse(localStorage.getItem(CLAVE_PLANES) || '[]');
-    plan = Array.isArray(planes) ? planes.find(elemento => elemento.id === idPlan) : null;
+    plan = obtenerPlanes().find(elemento => elemento.id === idPlan) || null;
 } catch (error) {
     plan = null;
 }
@@ -30,6 +21,19 @@ if (plan && detalles) {
         : fechaHora.split(/[T ]/).pop().slice(0, 5);
     elementoHora.previousElementSibling.textContent = tieneFecha ? 'Fecha y hora' : 'Hora';
     document.querySelector('[data-plan-location]').textContent = plan.ubicacion;
+    if (plan.usuario) {
+        const fila = document.createElement('div');
+        const etiqueta = document.createElement('dt');
+        etiqueta.textContent = 'Creado por';
+        const valor = document.createElement('dd');
+        const enlace = document.createElement('a');
+        enlace.className = 'enlace-autor';
+        enlace.href = `/usuario/${encodeURIComponent(plan.usuario)}/`;
+        enlace.textContent = `@${plan.usuario}`;
+        valor.appendChild(enlace);
+        fila.append(etiqueta, valor);
+        document.querySelector('.detalles-plan').appendChild(fila);
+    }
     document.querySelector('[data-plan-short-description]').textContent = plan.descripcion;
     document.querySelector('[data-plan-long-description]').textContent =
         plan.descripcion_larga || plan.descripcion;
@@ -64,6 +68,10 @@ if (plan && detalles) {
         } catch (error) {
             console.error('No se pudo mostrar la imagen del plan.', error);
         }
+    }
+
+    if (plan.usuario) {
+        detalles.insertBefore(crearZonaLikes(plan), document.querySelector('[data-plan-long-description]').nextSibling);
     }
 
     document.title = plan.titulo;

@@ -71,22 +71,27 @@ def inicio(request):
 
 
 def categorias(request):
-    # Agrupa las actividades disponibles por categoría.
+    # Agrupa las actividades por categoría y permite filtrar con ?categoria=.
+    categoria_activa = request.GET.get('categoria', '')
+    if categoria_activa not in Actividad.Categoria.values:
+        categoria_activa = ''
+
     categorias_disponibles = []
     for identificador, nombre in Actividad.Categoria.choices:
-        actividades_categoria = []
-        for actividad in ACTIVIDADES:
-            if actividad['categoria'] == nombre:
-                actividades_categoria.append(actividad)
-
+        actividades_categoria = [
+            actividad for actividad in ACTIVIDADES
+            if actividad['categoria'] == nombre
+        ]
         categorias_disponibles.append({
             'identificador': identificador,
             'nombre': nombre,
             'actividades': actividades_categoria,
+            'oculta': bool(categoria_activa) and categoria_activa != identificador,
         })
 
     return render(request, 'proyecto/categorias.html', {
         'categorias': categorias_disponibles,
+        'categoria_activa': categoria_activa,
         'favoritos': request.session.get('favoritos', []),
     })
 
@@ -166,6 +171,13 @@ def detalle_actividad(request):
     if actividad is None:
         raise Http404('Actividad no encontrada')
     return render(request, 'proyecto/detalle.html', {'actividad': actividad})
+
+
+def perfil_publico(request, nombre_usuario):
+    # Perfil de solo lectura; los datos los rellena el navegador.
+    return render(request, 'proyecto/perfil_publico.html', {
+        'nombre_usuario': nombre_usuario,
+    })
 
 
 def detalle_plan(request, id_plan):

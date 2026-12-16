@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de {{ nombre_usuario }} - Plan&Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
+    <script src="{% static 'proyecto/js/account.js' %}?v=15" defer></script>
+</head>
+<body>
+    <header class="portada portada-compacta">
+        <div class="contenido-portada">
+            <div class="barra-superior">
+                <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
+                <nav class="enlaces-cuenta" aria-label="Cuenta" data-account-links>
+                    <a href="{% url 'login' %}">Iniciar sesión</a>
+                    <a href="{% url 'registro' %}">Crear cuenta</a>
+                </nav>
+            </div>
+            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / <a href="{% url 'categorias' %}">Categorías</a> / Perfil</p>
+            <h1 data-public-heading>Perfil de {{ nombre_usuario }}</h1>
+            <p class="texto-portada" data-public-subtitle>Estás viendo este perfil como observador.</p>
+        </div>
+    </header>
+
+    {{ nombre_usuario|json_script:"datos-perfil-publico" }}
+
+    <main class="contenedor-pagina contenedor-pagina-estrecho">
+        <section class="tarjeta tarjeta-perfil" data-public-profile hidden>
+            <div class="encabezado-perfil">
+                <div class="avatar-perfil">
+                    <img data-public-photo alt="" hidden>
+                    <span data-public-initial aria-hidden="true"></span>
+                </div>
+                <div>
+                    <h2 data-public-name></h2>
+                    <p class="descripcion-tarjeta">@<span data-public-username></span></p>
+                    <span class="insignia insignia-observador">Modo observador</span>
+                </div>
+            </div>
+
+            <dl class="detalles-perfil">
+                <div>
+                    <dt>Nombre</dt>
+                    <dd data-public-full-name></dd>
+                </div>
+                <div>
+                    <dt>Actividades publicadas</dt>
+                    <dd data-public-plan-count>0</dd>
+                </div>
+            </dl>
+
+            <section class="planes-publicados-perfil">
+                <div class="encabezado-seccion">
+                    <div>
+                        <p class="antetitulo">Sus publicaciones</p>
+                        <h3>Actividades que ha creado</h3>
+                    </div>
+                </div>
+                <div class="rejilla-tarjetas" data-public-plans>
+                    <p class="estado-vacio" data-public-plans-empty>Este usuario aún no ha publicado ninguna actividad.</p>
+                </div>
+            </section>
+
+            <div class="acciones-perfil">
+                <a class="boton" href="{% url 'categorias' %}">Volver a categorías</a>
+                <a class="boton" href="{% url 'perfil' %}" data-public-own-profile hidden>Ir a mi perfil</a>
+            </div>
+        </section>
+
+        {% include 'proyecto/parciales/error_404.html' with titulo_error='Usuario no encontrado' texto_error='No existe ninguna cuenta con ese nombre en Plan&Go. Puede que haya cambiado de usuario o que se haya eliminado.' atributos='data-public-not-found hidden' %}
+    </main>
+</body>
+</html>

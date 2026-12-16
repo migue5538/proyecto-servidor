@@ -31,7 +31,7 @@ class PruebasInicio(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertTemplateUsed(respuesta, 'proyecto/categorias.html')
         self.assertContains(respuesta, 'Música')
-        self.assertContains(respuesta, 'href="#categoria-musica"')
+        self.assertContains(respuesta, 'href="?categoria=musica"')
         self.assertContains(respuesta, 'id="categoria-musica"')
         self.assertContains(respuesta, 'Deporte')
         self.assertContains(respuesta, 'Gastronomía')
@@ -229,3 +229,41 @@ class CrearPruebasActividad(TestCase):
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, 'Los planes se guardan en este navegador')
+
+
+class PruebasFiltroYPerfilPublico(TestCase):
+    def test_categorias_sin_filtro_muestra_todas_las_secciones(self):
+        respuesta = self.client.get(reverse('categorias'))
+        self.assertEqual(respuesta.context['categoria_activa'], '')
+        self.assertFalse(any(c['oculta'] for c in respuesta.context['categorias']))
+        self.assertContains(respuesta, 'data-category-filter="musica"')
+
+    def test_categorias_filtra_por_categoria(self):
+        respuesta = self.client.get(reverse('categorias'), {'categoria': 'deporte'})
+        self.assertEqual(respuesta.context['categoria_activa'], 'deporte')
+        visibles = [c['identificador'] for c in respuesta.context['categorias'] if not c['oculta']]
+        self.assertEqual(visibles, ['deporte'])
+
+    def test_categorias_ignora_categoria_desconocida(self):
+        respuesta = self.client.get(reverse('categorias'), {'categoria': 'inventada'})
+        self.assertEqual(respuesta.context['categoria_activa'], '')
+
+    def test_perfil_publico_muestra_usuario_en_modo_observador(self):
+        respuesta = self.client.get(reverse('perfil_publico', args=['ana']))
+        self.assertTemplateUsed(respuesta, 'proyecto/perfil_publico.html')
+        self.assertContains(respuesta, 'Modo observador')
+        self.assertContains(respuesta, 'id="datos-perfil-publico"')
+        self.assertNotContains(respuesta, 'data-edit-password')
+
+    def test_perfil_publico_incluye_pantalla_404_oculta(self):
+        respuesta = self.client.get(reverse('perfil_publico', args=['nadie']))
+        self.assertContains(respuesta, 'Usuario no encontrado')
+        self.assertContains(respuesta, 'data-public-not-found hidden')
+
+
+class PruebasError404(TestCase):
+    def test_ruta_inexistente_usa_pantalla_404_personalizada(self):
+        respuesta = self.client.get('/esta-ruta-no-existe/')
+        self.assertEqual(respuesta.status_code, 404)
+        self.assertTemplateUsed(respuesta, '404.html')
+        self.assertContains(respuesta, 'Página no encontrada', status_code=404)
