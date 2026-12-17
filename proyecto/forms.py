@@ -1,4 +1,9 @@
+from datetime import date
+
 from django import forms
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 
 from .models import Actividad
 
@@ -13,8 +18,34 @@ class FormularioInicioSesion(forms.Form):
     # Contraseña necesaria para iniciar sesión.
     contrasena = forms.CharField(
         label='Contraseña',
+        strip=False,
         widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
     )
+
+    # Necesita la petición porque authenticate() la pasa a los backends.
+    def __init__(self, request=None, *args, **kwargs):
+        self.request = request
+        self.usuario_autenticado = None
+        super().__init__(*args, **kwargs)
+
+    # Comprueba las credenciales; el mismo mensaje para usuario o contraseña
+    # incorrectos, para no revelar qué usuarios existen.
+    def clean(self):
+        datos_limpios = super().clean()
+        usuario = datos_limpios.get('usuario')
+        contrasena = datos_limpios.get('contrasena')
+        if usuario and contrasena:
+            self.usuario_autenticado = authenticate(
+                self.request,
+                username=usuario,
+                password=contrasena,
+            )
+            if self.usuario_autenticado is None:
+                raise forms.ValidationError('Usuario o contraseña incorrectos.')
+        return datos_limpios
+
+    def get_user(self):
+        return self.usuario_autenticado
 
 
 class FormularioRegistro(forms.Form):
@@ -39,8 +70,49 @@ class FormularioRegistro(forms.Form):
     # Contraseña para la nueva cuenta.
     contrasena = forms.CharField(
         label='Contraseña',
+        strip=False,
         widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
     )
+
+    # Rechaza años imposibles.
+    def clean_anio_nacimiento(self):
+        anio = self.cleaned_data['anio_nacimiento']
+        anio_actual = date.today().year
+        if not anio_actual - 120 <= anio <= anio_actual:
+            raise forms.ValidationError('Indica un año de nacimiento válido.')
+        return anio
+
+    # El nombre de usuario no puede estar ya registrado.
+    def clean_usuario(self):
+        usuario = self.cleaned_data['usuario'].strip()
+        if User.objects.filter(username__iexact=usuario).exists():
+            raise forms.ValidationError('Ese usuario ya está registrado.')
+        return usuario
+
+    # Aplica los validadores de AUTH_PASSWORD_VALIDATORS de settings.py.
+    def clean(self):
+        datos_limpios = super().clean()
+        contrasena = datos_limpios.get('contrasena')
+        if contrasena:
+            usuario_provisional = User(
+                username=datos_limpios.get('usuario', ''),
+                first_name=datos_limpios.get('nombre', ''),
+            )
+            try:
+                validate_password(contrasena, usuario_provisional)
+            except forms.ValidationError as error:
+                self.add_error('contrasena', error)
+        return datos_limpios
+
+    # Crea el usuario con la contraseña cifrada (hash), nunca en texto plano.
+    # Género y año de nacimiento no caben en User: irían en un modelo Perfil
+    # enlazado con OneToOneField(User) cuando haya base de datos.
+    def save(self):
+        return User.objects.create_user(
+            username=self.cleaned_data['usuario'],
+            password=self.cleaned_data['contrasena'],
+            first_name=self.cleaned_data['nombre'],
+        )
 
 
 class FormularioActividad(forms.Form):

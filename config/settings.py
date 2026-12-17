@@ -51,6 +51,11 @@ MIDDLEWARE = [
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
+# A dónde manda @login_required a quien no ha iniciado sesión.
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio'
+LOGOUT_REDIRECT_URL = 'inicio'
+
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [

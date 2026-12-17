@@ -1,6 +1,9 @@
 from django.contrib import messages
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
@@ -96,21 +99,63 @@ def categorias(request):
     })
 
 
+def _destino_seguro(request, por_defecto='inicio'):
+    # Devuelve el destino de ?next= solo si apunta a este mismo sitio.
+    destino = request.POST.get('next') or request.GET.get('next', '')
+    if destino and url_has_allowed_host_and_scheme(
+        destino,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return destino
+    return reverse(por_defecto)
+
+
+@require_http_methods(["GET", "POST"])
 def login(request):
-    # Muestra el formulario de inicio de sesión.
-    return _mostrar_pagina_cuenta(request, 'login', FormularioInicioSesion)
+    # Comprueba usuario y contraseña con el sistema de autenticación de Django.
+    if request.user.is_authenticated:
+        return redirect(_destino_seguro(request))
+
+    formulario = FormularioInicioSesion(request, request.POST or None)
+    if request.method == 'POST' and formulario.is_valid():
+        auth_login(request, formulario.get_user())
+        messages.success(request, 'Has iniciado sesión.')
+        return redirect(_destino_seguro(request))
+
+    return _mostrar_pagina_cuenta(request, 'login', formulario)
 
 
+@require_http_methods(["GET", "POST"])
 def registro(request):
-    # Muestra el formulario de registro.
-    return _mostrar_pagina_cuenta(request, 'registro', FormularioRegistro)
+    # Crea la cuenta y deja al usuario con la sesión iniciada.
+    if request.user.is_authenticated:
+        return redirect('inicio')
+
+    formulario = FormularioRegistro(request.POST or None)
+    if request.method == 'POST' and formulario.is_valid():
+        usuario = formulario.save()
+        auth_login(request, usuario)
+        messages.success(request, 'Cuenta creada. ¡Bienvenido a Plan&Go!')
+        return redirect('inicio')
+
+    return _mostrar_pagina_cuenta(request, 'registro', formulario)
 
 
-def _mostrar_pagina_cuenta(request, modo, clase_formulario):
+@require_http_methods(["POST"])
+def logout(request):
+    # Cierra la sesión; solo por POST para que no se pueda forzar con un enlace.
+    auth_logout(request)
+    messages.info(request, 'Has cerrado sesión.')
+    return redirect('inicio')
+
+
+def _mostrar_pagina_cuenta(request, modo, formulario):
     # Renderiza el formulario de cuenta indicado.
     return render(request, 'proyecto/auth.html', {
         'modo': modo,
-        'formulario': clase_formulario(),
+        'formulario': formulario,
+        'next': request.POST.get('next') or request.GET.get('next', ''),
     })
 
 

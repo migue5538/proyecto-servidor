@@ -1,5 +1,6 @@
 # Pruebas del proyecto; no se ejecutan durante el uso normal de la aplicación.
 
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
@@ -99,6 +100,87 @@ class PruebasAutenticacion(TestCase):
         self.assertContains(respuesta, '<select')
         self.assertContains(respuesta, 'Femenino')
         self.assertContains(respuesta, 'Masculino')
+
+
+class PruebasLoginDjango(TestCase):
+    # Usan la base de datos temporal que crea el ejecutor de pruebas.
+    DATOS_REGISTRO = {
+        'nombre': 'Ana',
+        'genero': 'Femenino',
+        'anio_nacimiento': 1995,
+        'usuario': 'ana',
+        'contrasena': 'Planes-Seguros-2026',
+    }
+
+    def test_registro_crea_usuario_con_hash_e_inicia_sesion(self):
+        respuesta = self.client.post(reverse('registro'), self.DATOS_REGISTRO)
+
+        self.assertRedirects(respuesta, reverse('inicio'))
+        usuario = User.objects.get(username='ana')
+        self.assertEqual(usuario.first_name, 'Ana')
+        self.assertNotEqual(usuario.password, 'Planes-Seguros-2026')
+        self.assertTrue(usuario.check_password('Planes-Seguros-2026'))
+        self.assertEqual(int(self.client.session['_auth_user_id']), usuario.pk)
+
+    def test_registro_rechaza_usuario_repetido(self):
+        User.objects.create_user('Ana', password='otra-clave-larga-1')
+
+        respuesta = self.client.post(reverse('registro'), self.DATOS_REGISTRO)
+
+        self.assertContains(respuesta, 'Ese usuario ya está registrado.')
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_registro_rechaza_contrasena_debil(self):
+        datos = {**self.DATOS_REGISTRO, 'contrasena': '1234'}
+
+        respuesta = self.client.post(reverse('registro'), datos)
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertFalse(User.objects.exists())
+
+    def test_login_correcto_redirige_a_next(self):
+        User.objects.create_user('ana', password='Planes-Seguros-2026')
+
+        respuesta = self.client.post(reverse('login'), {
+            'usuario': 'ana',
+            'contrasena': 'Planes-Seguros-2026',
+            'next': reverse('perfil'),
+        })
+
+        self.assertRedirects(respuesta, reverse('perfil'))
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_login_ignora_next_externo(self):
+        User.objects.create_user('ana', password='Planes-Seguros-2026')
+
+        respuesta = self.client.post(reverse('login'), {
+            'usuario': 'ana',
+            'contrasena': 'Planes-Seguros-2026',
+            'next': 'https://ejemplo.com/',
+        })
+
+        self.assertRedirects(respuesta, reverse('inicio'))
+
+    def test_login_incorrecto_muestra_error(self):
+        User.objects.create_user('ana', password='Planes-Seguros-2026')
+
+        respuesta = self.client.post(reverse('login'), {
+            'usuario': 'ana',
+            'contrasena': 'mala',
+        })
+
+        self.assertContains(respuesta, 'Usuario o contraseña incorrectos.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_logout_solo_por_post_y_cierra_sesion(self):
+        User.objects.create_user('ana', password='Planes-Seguros-2026')
+        self.client.login(username='ana', password='Planes-Seguros-2026')
+
+        self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
+        respuesta = self.client.post(reverse('logout'))
+
+        self.assertRedirects(respuesta, reverse('inicio'))
+        self.assertNotIn('_auth_user_id', self.client.session)
 
 
 class PruebasActividad(TestCase):

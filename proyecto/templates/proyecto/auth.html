@@ -13,7 +13,6 @@
         - Plan&Go
     </title>
     <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
-    <script src="{% static 'proyecto/js/auth.js' %}" defer></script>
 </head>
 <body>
     <header class="portada portada-compacta">
@@ -39,9 +38,9 @@
 
     <main class="contenedor-pagina contenedor-pagina-estrecho">
         <section class="tarjeta tarjeta-formulario tarjeta-acceso">
-            <form class="formulario-plan" method="post" data-auth-form data-mode="{{ modo }}">
+            <form class="formulario-plan" method="post">
                 {% csrf_token %}
-                <p class="mensaje-acceso" data-auth-message role="status" aria-live="polite"></p>
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 {{ formulario.as_p }}
                 <div class="acciones-formulario">
                     <button class="boton" type="submit">
