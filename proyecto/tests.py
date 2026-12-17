@@ -1,11 +1,23 @@
 # Pruebas del proyecto; no se ejecutan durante el uso normal de la aplicación.
 
-from django.contrib.auth.models import User
-from django.test import TestCase
+from unittest.mock import patch
+
+from django.contrib.auth.models import Permission, User
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from . import tokens_jwt
 from .forms import FormularioActividad
 from .models import Actividad, Perfil
+
+
+def dar_token(cliente, usuario=None):
+    # Crea un usuario (si no se pasa) y pone su JWT en la cookie del cliente.
+    usuario = usuario or User.objects.create_user('ana', password='Planes-Seguros-2026')
+    cliente.cookies[tokens_jwt.NOMBRE_COOKIE] = tokens_jwt.crear_token(usuario)
+    return usuario
 
 
 class PruebasInicio(TestCase):
@@ -76,6 +88,7 @@ class PruebasInicio(TestCase):
         self.assertContains(self.client.get(reverse('inicio')), '♥ Quitar me gusta')
 
     def test_perfil_muestra_elementos_privados(self):
+        dar_token(self.client)
         respuesta = self.client.get(reverse('perfil'))
 
         self.assertEqual(respuesta.status_code, 200)
@@ -120,7 +133,8 @@ class PruebasLoginDjango(TestCase):
         self.assertEqual(usuario.first_name, 'Ana')
         self.assertNotEqual(usuario.password, 'Planes-Seguros-2026')
         self.assertTrue(usuario.check_password('Planes-Seguros-2026'))
-        self.assertEqual(int(self.client.session['_auth_user_id']), usuario.pk)
+        datos = tokens_jwt.verificar_token(respuesta.cookies[tokens_jwt.NOMBRE_COOKIE].value)
+        self.assertEqual(datos['sub'], str(usuario.pk))
 
     def test_registro_rechaza_usuario_repetido(self):
         User.objects.create_user('Ana', password='otra-clave-larga-1')
@@ -148,7 +162,9 @@ class PruebasLoginDjango(TestCase):
         })
 
         self.assertRedirects(respuesta, reverse('perfil'))
-        self.assertIn('_auth_user_id', self.client.session)
+        cookie = respuesta.cookies[tokens_jwt.NOMBRE_COOKIE]
+        self.assertTrue(cookie['httponly'])
+        self.assertEqual(tokens_jwt.verificar_token(cookie.value)['usuario'], 'ana')
 
     def test_login_ignora_next_externo(self):
         User.objects.create_user('ana', password='Planes-Seguros-2026')
@@ -170,17 +186,17 @@ class PruebasLoginDjango(TestCase):
         })
 
         self.assertContains(respuesta, 'Usuario o contraseña incorrectos.')
-        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertNotIn(tokens_jwt.NOMBRE_COOKIE, respuesta.cookies)
 
     def test_logout_solo_por_post_y_cierra_sesion(self):
-        User.objects.create_user('ana', password='Planes-Seguros-2026')
-        self.client.login(username='ana', password='Planes-Seguros-2026')
+        dar_token(self.client)
 
         self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
         respuesta = self.client.post(reverse('logout'))
 
         self.assertRedirects(respuesta, reverse('inicio'))
-        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(respuesta.cookies[tokens_jwt.NOMBRE_COOKIE].value, '')
+        self.assertRedirects(self.client.get(reverse('perfil')), '/login/?next=/perfil/')
 
 
 class PruebasActividad(TestCase):
@@ -286,6 +302,7 @@ class PruebasFormularioActividad(TestCase):
 
 class CrearPruebasActividad(TestCase):
     def test_envio_sin_almacenamiento_en_navegador_muestra_error(self):
+        dar_token(self.client)
         respuesta = self.client.get(reverse('crear_actividad'))
 
         self.assertEqual(respuesta.status_code, 200)
@@ -349,3 +366,61 @@ class PruebasError404(TestCase):
         self.assertEqual(respuesta.status_code, 404)
         self.assertTemplateUsed(respuesta, '404.html')
         self.assertContains(respuesta, 'Página no encontrada', status_code=404)
+
+
+class PruebasJWT(TestCase):
+    def setUp(self):
+        self.usuario = User.objects.create_user('ana', password='Planes-Seguros-2026')
+
+    def test_token_valido_devuelve_datos(self):
+        datos = tokens_jwt.verificar_token(tokens_jwt.crear_token(self.usuario))
+
+        self.assertEqual(datos['usuario'], 'ana')
+        self.assertEqual(datos['permisos'], [])
+        self.assertEqual(datos['exp'] - datos['iat'], tokens_jwt.DURACION_SEGUNDOS)
+
+    def test_token_manipulado_se_rechaza(self):
+        cabecera, datos, firma = tokens_jwt.crear_token(self.usuario).split('.')
+        datos_falsos = tokens_jwt._codificar(b'{"sub":"1","usuario":"admin","exp":9999999999}')
+
+        with self.assertRaises(tokens_jwt.TokenInvalido):
+            tokens_jwt.verificar_token(f'{cabecera}.{datos_falsos}.{firma}')
+
+    def test_algoritmo_none_se_rechaza(self):
+        _, datos, _ = tokens_jwt.crear_token(self.usuario).split('.')
+        cabecera_none = tokens_jwt._codificar(b'{"alg":"none","typ":"JWT"}')
+
+        with self.assertRaises(tokens_jwt.TokenInvalido):
+            tokens_jwt.verificar_token(f'{cabecera_none}.{datos}.')
+
+    def test_token_caducado_se_rechaza(self):
+        with patch('proyecto.tokens_jwt.time.time', return_value=1_000_000):
+            token = tokens_jwt.crear_token(self.usuario)
+
+        with self.assertRaises(tokens_jwt.TokenInvalido):
+            tokens_jwt.verificar_token(token)
+
+    def test_vista_protegida_sin_token_redirige_al_login(self):
+        respuesta = self.client.get(reverse('crear_actividad'))
+
+        self.assertRedirects(respuesta, '/login/?next=/actividad/nueva/')
+
+    def test_token_basura_cuenta_como_sin_sesion(self):
+        self.client.cookies[tokens_jwt.NOMBRE_COOKIE] = 'no.es.untoken'
+
+        self.assertEqual(self.client.get(reverse('perfil')).status_code, 302)
+
+    def test_permiso_exigido_en_el_token(self):
+        @tokens_jwt.jwt_requerido('proyecto.add_actividad')
+        def vista(request):
+            return HttpResponse('ok')
+
+        request = RequestFactory().get('/')
+        request.jwt = tokens_jwt.verificar_token(tokens_jwt.crear_token(self.usuario))
+        with self.assertRaises(PermissionDenied):
+            vista(request)
+
+        self.usuario.user_permissions.add(Permission.objects.get(codename='add_actividad'))
+        self.usuario = User.objects.get(pk=self.usuario.pk)  # limpia la caché de permisos
+        request.jwt = tokens_jwt.verificar_token(tokens_jwt.crear_token(self.usuario))
+        self.assertEqual(vista(request).status_code, 200)
