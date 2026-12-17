@@ -1,0 +1,10 @@
+{% if user.is_authenticated %}
+    <span class="usuario-cuenta">{{ user.get_username }}</span>
+    {# Cerrar sesión cambia el estado del servidor: POST con token CSRF, nunca un enlace GET. #}
+    <form class="formulario-salir" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="boton-salir" type="submit">Salir</button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}">Iniciar sesión</a>
+{% endif %}

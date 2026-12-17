@@ -100,6 +100,9 @@ def borrar_token(respuesta):
 class MiddlewareJWT:
     # Lee el token de la cookie en cada petición y deja sus datos en
     # request.jwt (o None si no hay token o no es válido).
+    # La autenticación la hace la sesión de Django (request.user); el JWT solo
+    # se acepta si pertenece al mismo usuario que tiene la sesión iniciada.
+    # Debe ir después de AuthenticationMiddleware en settings.MIDDLEWARE.
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -108,15 +111,22 @@ class MiddlewareJWT:
         token = request.COOKIES.get(NOMBRE_COOKIE)
         if token:
             try:
-                request.jwt = verificar_token(token)
+                datos = verificar_token(token)
             except TokenInvalido:
-                request.jwt = None
+                datos = None
+            if (
+                datos is not None
+                and request.user.is_authenticated
+                and datos.get('sub') == str(request.user.pk)
+            ):
+                request.jwt = datos
         return self.get_response(request)
 
 
 def jwt_requerido(permiso=None):
-    # Decorador de vistas:
-    #   @jwt_requerido                       -> basta con tener un token válido
+    # Decorador de autorización (qué puede hacer el usuario), complementario a
+    # @login_required (quién es):
+    #   @jwt_requerido                           -> exige un token válido
     #   @jwt_requerido('proyecto.add_actividad') -> además exige ese permiso
     # Sin token redirige al login (LOGIN_URL); sin permiso devuelve 403.
     def decorador(vista):

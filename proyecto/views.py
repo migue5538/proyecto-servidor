@@ -1,4 +1,7 @@
 from django.contrib import messages
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
+from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -7,7 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import FormularioActividad, FormularioInicioSesion, FormularioRegistro
 from .models import Actividad
-from .tokens_jwt import borrar_token, guardar_token, jwt_requerido
+from .tokens_jwt import borrar_token, guardar_token
 
 ACTIVIDADES = [
     {
@@ -112,28 +115,36 @@ def _destino_seguro(request, por_defecto='inicio'):
 
 @require_http_methods(["GET", "POST"])
 def login(request):
-    # Comprueba usuario y contraseña con Django y entrega un JWT en una cookie.
-    if request.jwt:
+    # Autenticación: AuthenticationForm comprueba usuario y contraseña y
+    # login() guarda al usuario en la sesión. Además se entrega un JWT con sus
+    # permisos para la autorización.
+    if request.user.is_authenticated:
         return redirect(_destino_seguro(request))
 
-    formulario = FormularioInicioSesion(request, request.POST or None)
-    if request.method == 'POST' and formulario.is_valid():
-        messages.success(request, 'Has iniciado sesión.')
-        respuesta = redirect(_destino_seguro(request))
-        return guardar_token(respuesta, request, formulario.get_user())
+    if request.method == 'POST':
+        formulario = FormularioInicioSesion(request, data=request.POST)
+        if formulario.is_valid():
+            usuario = formulario.get_user()
+            auth_login(request, usuario)
+            messages.success(request, 'Has iniciado sesión.')
+            respuesta = redirect(_destino_seguro(request))
+            return guardar_token(respuesta, request, usuario)
+    else:
+        formulario = FormularioInicioSesion(request)
 
     return _mostrar_pagina_cuenta(request, 'login', formulario)
 
 
 @require_http_methods(["GET", "POST"])
 def registro(request):
-    # Crea la cuenta y entrega el JWT para que quede con la sesión iniciada.
-    if request.jwt:
+    # Crea la cuenta y deja al usuario con la sesión iniciada (sesión + JWT).
+    if request.user.is_authenticated:
         return redirect('inicio')
 
     formulario = FormularioRegistro(request.POST or None)
     if request.method == 'POST' and formulario.is_valid():
         usuario = formulario.save()
+        auth_login(request, usuario)
         messages.success(request, 'Cuenta creada. ¡Bienvenido a Plan&Go!')
         return guardar_token(redirect('inicio'), request, usuario)
 
@@ -142,7 +153,10 @@ def registro(request):
 
 @require_http_methods(["POST"])
 def logout(request):
-    # Borra la cookie del JWT; solo por POST para que no se pueda forzar con un enlace.
+    # Cerrar sesión cambia el estado del servidor: solo por POST y con CSRF,
+    # para que no se pueda forzar desde otro sitio. logout() borra la sesión
+    # y además se borra la cookie del JWT.
+    auth_logout(request)
     messages.info(request, 'Has cerrado sesión.')
     return borrar_token(redirect('inicio'))
 
@@ -156,7 +170,7 @@ def _mostrar_pagina_cuenta(request, modo, formulario):
     })
 
 
-@jwt_requerido
+@login_required
 def perfil(request):
     # Muestra la página de perfil gestionada por el navegador.
     favoritos = request.session.get('favoritos', [])
@@ -228,7 +242,7 @@ def detalle_plan(request, id_plan):
     return render(request, 'proyecto/detalle_plan.html', {'id_plan': id_plan})
 
 
-@jwt_requerido
+@login_required
 def crear_actividad(request):
     # Muestra el formulario; los planes se guardan en el navegador.
     es_post = request.method == 'POST'

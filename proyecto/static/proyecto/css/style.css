@@ -494,6 +494,31 @@ textarea:focus-visible {
     color: #ffffff;
 }
 
+.enlaces-cuenta .usuario-cuenta {
+    align-self: center;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.formulario-salir {
+    margin: 0;
+}
+
+.boton-salir {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 999px;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.boton-salir:hover,
+.boton-salir:focus-visible {
+    background: rgba(255, 255, 255, 0.15);
+}
+
 .tarjeta-acceso {
     max-width: 560px;
     margin: 0 auto;

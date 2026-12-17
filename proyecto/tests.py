@@ -13,9 +13,11 @@ from .forms import FormularioActividad
 from .models import Actividad, Perfil
 
 
-def dar_token(cliente, usuario=None):
-    # Crea un usuario (si no se pasa) y pone su JWT en la cookie del cliente.
+def iniciar_sesion(cliente, usuario=None):
+    # Crea un usuario (si no se pasa), inicia su sesión de Django y pone su JWT
+    # en la cookie del cliente, igual que hace la vista de login.
     usuario = usuario or User.objects.create_user('ana', password='Planes-Seguros-2026')
+    cliente.force_login(usuario)
     cliente.cookies[tokens_jwt.NOMBRE_COOKIE] = tokens_jwt.crear_token(usuario)
     return usuario
 
@@ -88,7 +90,7 @@ class PruebasInicio(TestCase):
         self.assertContains(self.client.get(reverse('inicio')), '♥ Quitar me gusta')
 
     def test_perfil_muestra_elementos_privados(self):
-        dar_token(self.client)
+        iniciar_sesion(self.client)
         respuesta = self.client.get(reverse('perfil'))
 
         self.assertEqual(respuesta.status_code, 200)
@@ -102,8 +104,11 @@ class PruebasAutenticacion(TestCase):
     def test_inicio_sesion_muestra_campos(self):
         respuesta = self.client.get(reverse('login'))
 
-        self.assertContains(respuesta, 'name="usuario"')
-        self.assertContains(respuesta, 'name="contrasena"')
+        # AuthenticationForm usa los campos estándar username y password.
+        self.assertContains(respuesta, 'name="username"')
+        self.assertContains(respuesta, 'name="password"')
+        self.assertContains(respuesta, 'Usuario')
+        self.assertContains(respuesta, 'Contraseña')
 
     def test_registro_muestra_campos_del_perfil(self):
         respuesta = self.client.get(reverse('registro'))
@@ -133,6 +138,7 @@ class PruebasLoginDjango(TestCase):
         self.assertEqual(usuario.first_name, 'Ana')
         self.assertNotEqual(usuario.password, 'Planes-Seguros-2026')
         self.assertTrue(usuario.check_password('Planes-Seguros-2026'))
+        self.assertEqual(int(self.client.session['_auth_user_id']), usuario.pk)
         datos = tokens_jwt.verificar_token(respuesta.cookies[tokens_jwt.NOMBRE_COOKIE].value)
         self.assertEqual(datos['sub'], str(usuario.pk))
 
@@ -156,12 +162,13 @@ class PruebasLoginDjango(TestCase):
         User.objects.create_user('ana', password='Planes-Seguros-2026')
 
         respuesta = self.client.post(reverse('login'), {
-            'usuario': 'ana',
-            'contrasena': 'Planes-Seguros-2026',
+            'username': 'ana',
+            'password': 'Planes-Seguros-2026',
             'next': reverse('perfil'),
         })
 
         self.assertRedirects(respuesta, reverse('perfil'))
+        self.assertIn('_auth_user_id', self.client.session)
         cookie = respuesta.cookies[tokens_jwt.NOMBRE_COOKIE]
         self.assertTrue(cookie['httponly'])
         self.assertEqual(tokens_jwt.verificar_token(cookie.value)['usuario'], 'ana')
@@ -170,8 +177,8 @@ class PruebasLoginDjango(TestCase):
         User.objects.create_user('ana', password='Planes-Seguros-2026')
 
         respuesta = self.client.post(reverse('login'), {
-            'usuario': 'ana',
-            'contrasena': 'Planes-Seguros-2026',
+            'username': 'ana',
+            'password': 'Planes-Seguros-2026',
             'next': 'https://ejemplo.com/',
         })
 
@@ -181,20 +188,22 @@ class PruebasLoginDjango(TestCase):
         User.objects.create_user('ana', password='Planes-Seguros-2026')
 
         respuesta = self.client.post(reverse('login'), {
-            'usuario': 'ana',
-            'contrasena': 'mala',
+            'username': 'ana',
+            'password': 'mala',
         })
 
         self.assertContains(respuesta, 'Usuario o contraseña incorrectos.')
+        self.assertNotIn('_auth_user_id', self.client.session)
         self.assertNotIn(tokens_jwt.NOMBRE_COOKIE, respuesta.cookies)
 
     def test_logout_solo_por_post_y_cierra_sesion(self):
-        dar_token(self.client)
+        iniciar_sesion(self.client)
 
         self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
         respuesta = self.client.post(reverse('logout'))
 
         self.assertRedirects(respuesta, reverse('inicio'))
+        self.assertNotIn('_auth_user_id', self.client.session)
         self.assertEqual(respuesta.cookies[tokens_jwt.NOMBRE_COOKIE].value, '')
         self.assertRedirects(self.client.get(reverse('perfil')), '/login/?next=/perfil/')
 
@@ -302,7 +311,7 @@ class PruebasFormularioActividad(TestCase):
 
 class CrearPruebasActividad(TestCase):
     def test_envio_sin_almacenamiento_en_navegador_muestra_error(self):
-        dar_token(self.client)
+        iniciar_sesion(self.client)
         respuesta = self.client.get(reverse('crear_actividad'))
 
         self.assertEqual(respuesta.status_code, 200)
@@ -368,6 +377,23 @@ class PruebasError404(TestCase):
         self.assertContains(respuesta, 'Página no encontrada', status_code=404)
 
 
+class PruebasBotonSalir(TestCase):
+    def test_sin_sesion_muestra_enlace_de_login(self):
+        respuesta = self.client.get(reverse('inicio'))
+
+        self.assertContains(respuesta, 'Iniciar sesión')
+        self.assertNotContains(respuesta, 'boton-salir')
+
+    def test_con_sesion_muestra_formulario_salir_por_post_con_csrf(self):
+        iniciar_sesion(self.client)
+
+        respuesta = self.client.get(reverse('inicio'))
+
+        self.assertContains(respuesta, f'method="post" action="{reverse("logout")}"')
+        self.assertContains(respuesta, 'name="csrfmiddlewaretoken"')
+        self.assertContains(respuesta, '>Salir</button>')
+
+
 class PruebasJWT(TestCase):
     def setUp(self):
         self.usuario = User.objects.create_user('ana', password='Planes-Seguros-2026')
@@ -400,15 +426,32 @@ class PruebasJWT(TestCase):
         with self.assertRaises(tokens_jwt.TokenInvalido):
             tokens_jwt.verificar_token(token)
 
-    def test_vista_protegida_sin_token_redirige_al_login(self):
+    def test_vista_protegida_sin_sesion_redirige_al_login(self):
         respuesta = self.client.get(reverse('crear_actividad'))
 
         self.assertRedirects(respuesta, '/login/?next=/actividad/nueva/')
 
-    def test_token_basura_cuenta_como_sin_sesion(self):
-        self.client.cookies[tokens_jwt.NOMBRE_COOKIE] = 'no.es.untoken'
+    def test_token_sin_sesion_no_inicia_sesion(self):
+        # El JWT solo autoriza: sin sesión de Django no da acceso.
+        self.client.cookies[tokens_jwt.NOMBRE_COOKIE] = tokens_jwt.crear_token(self.usuario)
 
         self.assertEqual(self.client.get(reverse('perfil')).status_code, 302)
+
+    def test_middleware_ignora_token_de_otro_usuario(self):
+        otro = User.objects.create_user('luis', password='Planes-Seguros-2026')
+        self.client.force_login(self.usuario)
+        self.client.cookies[tokens_jwt.NOMBRE_COOKIE] = tokens_jwt.crear_token(otro)
+
+        respuesta = self.client.get(reverse('inicio'))
+
+        self.assertIsNone(respuesta.wsgi_request.jwt)
+
+    def test_middleware_acepta_token_del_usuario_con_sesion(self):
+        iniciar_sesion(self.client, self.usuario)
+
+        respuesta = self.client.get(reverse('inicio'))
+
+        self.assertEqual(respuesta.wsgi_request.jwt['usuario'], 'ana')
 
     def test_permiso_exigido_en_el_token(self):
         @tokens_jwt.jwt_requerido('proyecto.add_actividad')

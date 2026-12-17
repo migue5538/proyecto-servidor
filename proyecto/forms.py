@@ -1,51 +1,29 @@
 from datetime import date
 
 from django import forms
-from django.contrib.auth import authenticate
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 
 from .models import Actividad
 
 
-class FormularioInicioSesion(forms.Form):
-    # Nombre de usuario de la cuenta.
-    usuario = forms.CharField(
-        label='Usuario',
-        max_length=100,
-        widget=forms.TextInput(attrs={'autocomplete': 'username'}),
-    )
-    # Contraseña necesaria para iniciar sesión.
-    contrasena = forms.CharField(
-        label='Contraseña',
-        strip=False,
-        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
-    )
+class FormularioInicioSesion(AuthenticationForm):
+    # Formulario estándar de Django (AuthenticationForm): valida usuario y
+    # contraseña con authenticate() y comprueba que la cuenta esté activa.
+    # Solo se traducen las etiquetas y el mensaje de error.
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        # Mismo mensaje para usuario o contraseña incorrectos, para no
+        # revelar qué usuarios existen.
+        'invalid_login': 'Usuario o contraseña incorrectos.',
+        'inactive': 'Esta cuenta está desactivada.',
+    }
 
-    # Necesita la petición porque authenticate() la pasa a los backends.
     def __init__(self, request=None, *args, **kwargs):
-        self.request = request
-        self.usuario_autenticado = None
-        super().__init__(*args, **kwargs)
-
-    # Comprueba las credenciales; el mismo mensaje para usuario o contraseña
-    # incorrectos, para no revelar qué usuarios existen.
-    def clean(self):
-        datos_limpios = super().clean()
-        usuario = datos_limpios.get('usuario')
-        contrasena = datos_limpios.get('contrasena')
-        if usuario and contrasena:
-            self.usuario_autenticado = authenticate(
-                self.request,
-                username=usuario,
-                password=contrasena,
-            )
-            if self.usuario_autenticado is None:
-                raise forms.ValidationError('Usuario o contraseña incorrectos.')
-        return datos_limpios
-
-    def get_user(self):
-        return self.usuario_autenticado
+        super().__init__(request, *args, **kwargs)
+        self.fields['username'].label = 'Usuario'
+        self.fields['password'].label = 'Contraseña'
 
 
 class FormularioRegistro(forms.Form):
