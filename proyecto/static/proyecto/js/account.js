@@ -585,7 +585,7 @@ if (paginaInicio && contenedorPlanesLocales) {
 
     const listaCategorias = document.querySelector('[data-home-category-list]');
     const categorias = new Set(
-        Array.from(listaCategorias.querySelectorAll('.etiqueta-categoria'), etiquetaCategoria => etiquetaCategoria.textContent)
+        Array.from(listaCategorias.querySelectorAll('.etiqueta-categoria'), etiquetaCategoria => etiquetaCategoria.textContent.trim())
     );
     planes.forEach((plan) => {
         const etiqueta = obtenerNombreCategoria(plan.categoria);
