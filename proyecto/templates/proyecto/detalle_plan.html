@@ -4,23 +4,18 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle del plan</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
-    <script src="{% static 'proyecto/js/account.js' %}?v=16" defer></script>
-    <script src="{% static 'proyecto/js/detalle_plan.js' %}?v=5" defer></script>
+    <title>Detalle del plan - Plan&amp;Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=14">
+    <script src="{% static 'proyecto/js/account.js' %}?v=17" defer></script>
+    <script src="{% static 'proyecto/js/detalle_plan.js' %}?v=6" defer></script>
 </head>
-<body class="pagina-detalle" data-plan-id="{{ id_plan }}">
-    <header class="portada portada-compacta">
-        <div class="contenido-portada">
-            <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Plan</p>
-            <h1 data-plan-title>Detalle del plan</h1>
-        </div>
-    </header>
-    <main class="contenedor-pagina contenedor-pagina-estrecho">
-        <article class="tarjeta tarjeta-detalle" data-plan-details hidden>
-            <span class="insignia" data-plan-category></span>
-            <dl class="detalles-plan">
+<body data-plan-id="{{ id_plan }}">
+    {% include 'proyecto/parciales/barra.html' %}
+    <main class="contenedor-pagina">
+        <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Plan</p>
+        <h1 data-plan-title>Detalle del plan</h1>
+        <article class="ficha" data-plan-details hidden>
+            <dl class="datos-ficha">
                 <div>
                     <dt>Hora</dt>
                     <dd data-plan-time></dd>
@@ -29,12 +24,17 @@
                     <dt>Ubicación</dt>
                     <dd data-plan-location></dd>
                 </div>
+                <div>
+                    <dt>Categoría</dt>
+                    <dd data-plan-category></dd>
+                </div>
             </dl>
-            <p class="descripcion-tarjeta" data-plan-short-description></p>
-            <p data-plan-long-description></p>
-            <a class="boton enlace-volver" href="{% url 'inicio' %}">Volver a los planes</a>
+            <div class="texto-ficha" data-plan-text>
+                <p class="entradilla" data-plan-short-description></p>
+                <p data-plan-long-description></p>
+            </div>
         </article>
-        <p class="estado-vacio" data-plan-not-found hidden>Este plan no está disponible en este navegador.</p>
+        <p class="estado-vacio" data-plan-not-found hidden>Los planes se guardan en el navegador donde se crearon, y en este no está. <a href="{% url 'inicio' %}">Ver los planes que hay</a>.</p>
     </main>
 </body>
 </html>

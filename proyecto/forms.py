@@ -85,7 +85,7 @@ class FormularioActividad(forms.Form):
         widget=forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
     )
     # Indica que no se cobrará por participar en el plan.
-    gratis = forms.BooleanField(label='Es gratuito', required=False)
+    gratis = forms.BooleanField(label='Es gratuito', label_suffix='', required=False)
     # Enlace opcional a una imagen del plan.
     imagen_url = forms.URLField(
         label='Imagen o URL de imagen (opcional)',

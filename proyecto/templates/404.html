@@ -4,24 +4,14 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Página no encontrada - Plan&Go</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
-    <script src="{% static 'proyecto/js/account.js' %}?v=16" defer></script>
+    <title>Página no encontrada - Plan&amp;Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=14">
+    <script src="{% static 'proyecto/js/account.js' %}?v=17" defer></script>
 </head>
 <body>
-    <header class="portada portada-compacta">
-        <div class="contenido-portada">
-            <div class="barra-superior">
-                <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-                <nav class="enlaces-cuenta" aria-label="Cuenta" data-account-links>
-                    <a href="{% url 'login' %}">Iniciar sesión</a>
-                </nav>
-            </div>
-            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Error 404</p>
-            <h1>Vaya, aquí no hay ningún plan</h1>
-        </div>
-    </header>
-    <main class="contenedor-pagina contenedor-pagina-estrecho">
+    {% include 'proyecto/parciales/barra.html' %}
+    <main class="contenedor-pagina">
+        <h1>Página no encontrada</h1>
         {% include 'proyecto/parciales/error_404.html' %}
     </main>
 </body>

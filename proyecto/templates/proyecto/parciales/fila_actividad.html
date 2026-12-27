@@ -1,0 +1,32 @@
+{# Actividad de Plan&Go en una lista. Variables: actividad, favoritos, destino y con_valoracion. #}
+<article class="fila fila-actividad">
+    <div class="datos-fila">
+        <p class="nota">{{ actividad.puntuacion }} de 5</p>
+        {% if con_valoracion %}
+            <p>
+                {% if actividad.puntuacion >= 4.5 %}
+                    Muy recomendable
+                {% elif actividad.puntuacion >= 4 %}
+                    Buena actividad
+                {% else %}
+                    Para descubrir
+                {% endif %}
+            </p>
+        {% endif %}
+    </div>
+    <div class="cuerpo-fila">
+        <h3><a href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">{{ actividad.nombre }}</a></h3>
+        <p>{{ actividad.descripcion }}</p>
+        {% if not con_valoracion %}<p class="autor-plan">Creado por Plan&amp;Go</p>{% endif %}
+    </div>
+    <form class="acciones-fila" method="post" action="{% url 'alternar_favorito' actividad.id %}" data-favorite-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ destino }}">
+        <button
+            class="boton-favorito{% if actividad.id|stringformat:'s' in favoritos %} favorito-activo{% endif %}"
+            type="submit"
+        >
+            {% if actividad.id|stringformat:'s' in favoritos %}♥ Quitar me gusta{% else %}♡ Me gusta{% endif %}
+        </button>
+    </form>
+</article>

@@ -4,141 +4,111 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi zona privada - Plan&Go</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
-    <script src="{% static 'proyecto/js/account.js' %}?v=16" defer></script>
+    <title>Mi perfil - Plan&amp;Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=14">
+    <script src="{% static 'proyecto/js/account.js' %}?v=17" defer></script>
 </head>
 <body>
-    <header class="portada portada-compacta">
-        <div class="contenido-portada">
-            <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Zona privada</p>
-            <h1>Mi perfil</h1>
-            <p class="texto-portada">Tus datos guardados en este navegador.</p>
-        </div>
-    </header>
+    {% include 'proyecto/parciales/barra.html' %}
 
-    <main class="contenedor-pagina contenedor-pagina-estrecho">
-        <section class="tarjeta tarjeta-perfil" data-private-content hidden>
-            <div class="encabezado-perfil">
+    <main class="contenedor-pagina">
+        <div class="pagina-perfil" data-private-content hidden>
+            <section class="datos-propios">
                 <div class="avatar-perfil">
                     <img data-profile-photo alt="" hidden>
-                    <span data-profile-initial aria-hidden="true">P</span>
+                    <span data-profile-initial aria-hidden="true"></span>
                 </div>
-                <div>
-                    <h2 data-profile-name>Usuario</h2>
-                    <p data-profile-username class="descripcion-tarjeta"></p>
-                    <label class="boton boton-foto-perfil" for="entrada-foto-perfil">Cambiar foto</label>
-                    <input
-                        id="entrada-foto-perfil"
-                        class="entrada-foto-perfil"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        data-profile-photo-input
-                    >
-                    <p class="mensaje-foto-perfil" data-profile-photo-message role="status" aria-live="polite"></p>
-                </div>
-            </div>
-
-            <dl class="detalles-perfil">
-                <div>
-                    <dt>Nombre</dt>
-                    <dd data-profile-full-name></dd>
-                </div>
-                <div>
-                    <dt>Género</dt>
-                    <dd data-profile-gender></dd>
-                </div>
-                <div>
-                    <dt>Año de nacimiento</dt>
-                    <dd data-profile-birth-year></dd>
-                </div>
-            </dl>
-
-            <section class="edicion-perfil">
-                <h3>Cambiar mi usuario</h3>
-                <form class="formulario-plan" data-edit-username>
-                    <p>
-                        <label for="nuevo_usuario">Nuevo usuario</label>
-                        <input
-                            id="nuevo_usuario"
-                            name="nuevo_usuario"
-                            type="text"
-                            autocomplete="username"
-                            required
-                        >
-                    </p>
-                    <p class="mensaje-acceso" data-edit-username-message role="status" aria-live="polite"></p>
-                    <button class="boton" type="submit">Guardar usuario</button>
-                </form>
-            </section>
-
-            <section class="edicion-perfil">
-                <h3>Cambiar mi contraseña</h3>
-                <form class="formulario-plan" data-edit-password>
-                    <p>
-                        <label for="nueva_contrasena">Nueva contraseña</label>
-                        <input
-                            id="nueva_contrasena"
-                            name="nueva_contrasena"
-                            type="password"
-                            autocomplete="new-password"
-                            minlength="1"
-                            required
-                        >
-                    </p>
-                    <p class="mensaje-acceso" data-edit-password-message role="status" aria-live="polite"></p>
-                    <button class="boton" type="submit">Guardar contraseña</button>
-                </form>
-            </section>
-
-            <section class="favoritos-perfil">
-                <div class="encabezado-seccion">
+                <h1 data-profile-name>Mi perfil</h1>
+                <p>@<span data-profile-username></span></p>
+                <dl class="datos-ficha">
                     <div>
-                        <p class="antetitulo">Guardadas por mí</p>
-                        <h3>Mis actividades favoritas</h3>
+                        <dt>Género</dt>
+                        <dd data-profile-gender></dd>
                     </div>
-                </div>
-                <div class="rejilla-tarjetas" data-profile-favorites>
-                    {% for actividad in actividades_favoritas %}
-                        <article class="tarjeta tarjeta-actividad">
-                            <h3>{{ actividad.nombre }}</h3>
-                            <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
-                            <a
-                                class="enlace-tarjeta"
-                                href="{% url 'detalle_actividad' %}?id={{ actividad.id }}"
-                            >
-                                Ver actividad <span aria-hidden="true">→</span>
-                            </a>
-                        </article>
-                    {% empty %}
-                        <p class="estado-vacio" data-profile-favorites-empty>No tienes actividades favoritas.</p>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <section class="planes-publicados-perfil">
-                <div class="encabezado-seccion">
                     <div>
-                        <p class="antetitulo">Mis publicaciones</p>
-                        <h3>Actividades que he publicado</h3>
+                        <dt>Año de nacimiento</dt>
+                        <dd data-profile-birth-year></dd>
                     </div>
-                </div>
-                <div class="rejilla-tarjetas" data-profile-plans>
-                    <p class="estado-vacio" data-profile-plans-empty>No has publicado ninguna actividad.</p>
-                </div>
+                </dl>
+                <input
+                    id="entrada-foto-perfil"
+                    class="entrada-foto-perfil"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    data-profile-photo-input
+                >
+                <label class="boton boton-secundario" for="entrada-foto-perfil">Cambiar foto</label>
+                <p class="mensaje-foto-perfil" data-profile-photo-message role="status" aria-live="polite"></p>
+                <button class="boton boton-secundario" type="button" data-logout>Cerrar sesión</button>
             </section>
 
-            <div class="acciones-perfil">
-                <a class="boton" href="{% url 'inicio' %}">Volver al inicio</a>
-                <button class="boton boton-peligro" type="button" data-logout>Cerrar sesión</button>
-                <button class="boton boton-peligro" type="button" data-delete-account>Eliminar cuenta</button>
+            <div>
+                <section class="seccion">
+                    <div class="encabezado-seccion">
+                        <h2>Mis planes</h2>
+                        <a href="{% url 'crear_actividad' %}">Proponer un plan</a>
+                    </div>
+                    <div class="lista" data-profile-plans>
+                        <p class="estado-vacio" data-profile-plans-empty>No has propuesto ningún plan.</p>
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h2>Actividades que me gustan</h2>
+                    <div class="lista" data-profile-favorites>
+                        {% for actividad in actividades_favoritas %}
+                            <article class="favorita">
+                                <h3><a href="{% url 'detalle_actividad' %}?id={{ actividad.id }}">{{ actividad.nombre }}</a></h3>
+                                <p>{{ actividad.descripcion }}</p>
+                            </article>
+                        {% empty %}
+                            <p class="estado-vacio" data-profile-favorites-empty>Las actividades que marques con «Me gusta» en <a href="{% url 'inicio' %}">Inicio</a> aparecerán aquí.</p>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h2>Mi cuenta</h2>
+                    <div class="ajustes-cuenta">
+                        <form class="formulario-plan" data-edit-username>
+                            <p>
+                                <label for="nuevo_usuario">Nuevo usuario</label>
+                                <input
+                                    id="nuevo_usuario"
+                                    name="nuevo_usuario"
+                                    type="text"
+                                    autocomplete="username"
+                                    required
+                                >
+                            </p>
+                            <button class="boton boton-secundario" type="submit">Guardar usuario</button>
+                            <p class="mensaje-acceso" data-edit-username-message role="status" aria-live="polite"></p>
+                        </form>
+                        <form class="formulario-plan" data-edit-password>
+                            <p>
+                                <label for="nueva_contrasena">Nueva contraseña</label>
+                                <input
+                                    id="nueva_contrasena"
+                                    name="nueva_contrasena"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    minlength="1"
+                                    required
+                                >
+                            </p>
+                            <button class="boton boton-secundario" type="submit">Guardar contraseña</button>
+                            <p class="mensaje-acceso" data-edit-password-message role="status" aria-live="polite"></p>
+                        </form>
+                    </div>
+                    <p>Si eliminas la cuenta se borran también tus planes.</p>
+                    <button class="boton boton-peligro" type="button" data-delete-account>Eliminar cuenta</button>
+                    <p class="mensaje-acceso" data-delete-account-message role="status" aria-live="polite"></p>
+                </section>
             </div>
-            <p class="mensaje-acceso" data-delete-account-message role="status" aria-live="polite"></p>
-        </section>
+        </div>
 
         <p class="estado-vacio" data-private-message role="status" aria-live="polite">
-            Comprueba tu sesión para acceder a esta zona.
+            <a href="{% url 'login' %}">Inicia sesión</a> para ver tu perfil.
         </p>
     </main>
 </body>

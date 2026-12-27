@@ -1,0 +1,36 @@
+{# Barra superior común. Variables: buscador (solo Inicio) y sin_cuenta (páginas de acceso). #}
+<header class="barra">
+    <div class="contenido-barra">
+        <a class="marca" href="{% url 'inicio' %}">Plan<span>&amp;</span>Go</a>
+        {% if buscador %}
+            <div class="buscador" data-search-section>
+                <button type="button" class="boton-buscador" data-search-toggle aria-expanded="false" aria-label="Buscar actividad">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                        <line x1="20" y1="20" x2="15.4" y2="15.4"></line>
+                    </svg>
+                </button>
+                <div class="buscador-desplegable" data-search-expand hidden>
+                    <label for="buscador-actividades">Nombre de la actividad</label>
+                    <div class="campo-buscador-envoltorio">
+                        <input
+                            type="search"
+                            id="buscador-actividades"
+                            class="campo-buscador"
+                            autocomplete="off"
+                            data-search-input
+                        >
+                        <button type="button" class="boton-limpiar-buscador" data-search-clear hidden>Borrar</button>
+                    </div>
+                    <div class="panel-buscador" data-search-panel hidden></div>
+                </div>
+            </div>
+        {% endif %}
+        <a class="enlace-barra" href="{% url 'categorias' %}">Categorías</a>
+        {% if not sin_cuenta %}
+            <nav class="enlaces-cuenta" aria-label="Cuenta" data-account-links>
+                <a href="{% url 'login' %}">Iniciar sesión</a>
+            </nav>
+        {% endif %}
+    </div>
+</header>

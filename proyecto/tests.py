@@ -22,8 +22,8 @@ class PruebasInicio(TestCase):
         self.assertContains(respuesta, 'data-create-activity', count=2)
         self.assertContains(respuesta, 'data-guest-greeting')
         self.assertContains(respuesta, 'data-home-stats')
-        self.assertContains(respuesta, 'Planes publicados')
-        self.assertContains(respuesta, 'Categorías disponibles')
+        self.assertContains(respuesta, 'planes publicados en')
+        self.assertContains(respuesta, 'data-home-category-count')
 
     def test_categorias_muestra_categorias(self):
         respuesta = self.client.get(reverse('categorias'))
@@ -106,8 +106,8 @@ class PruebasActividad(TestCase):
         respuesta = self.client.get(reverse('detalle_actividad'), {'id': 1})
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, 'Actividad 1')
-        self.assertContains(respuesta, 'experiencia inolvidable')
+        self.assertContains(respuesta, '<h1>Música en directo</h1>', html=True)
+        self.assertContains(respuesta, 'con otras personas')
 
     def test_detalle_devuelve_404_si_no_encuentra_actividad(self):
         respuesta = self.client.get(reverse('detalle_actividad'), {'id': 999})

@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## 27/12/2026
+
+Rediseño de la interfaz para quitar los recursos de plantilla (catálogo de [antiwebslop](https://antiwebslop.com/patrones-de-slop)). Las rutas, los formularios y los datos guardados en el navegador no cambian.
+
+- **Planes como agenda:** cada plan es una fila con la fecha delante, en lugar de una tarjeta con sombra. En Inicio salen antes los planes propuestos que las actividades de Plan&Go.
+- **Colores planos:** se conservan el azul, el verde y el ámbar. Desaparecen los degradados, los círculos decorativos, las píldoras y el vidrio esmerilado. La portada ámbar solo está en Inicio.
+- **Tipografía:** Archivo, servida desde `static/proyecto/fuentes/` con su licencia OFL.
+- **Textos:** sin etiquetas en mayúsculas sobre los títulos ni flechas en los enlaces. Las tres actividades de ejemplo tienen nombre propio en vez de «Actividad 1, 2 y 3»; sus `id` son los mismos.
+- **Un botón principal por página:** el resto son secundarios o enlaces, y el rojo queda para borrar.
+- **Barra superior** igual en todas las páginas, en `parciales/barra.html`. La fila de las actividades está en `parciales/fila_actividad.html`.
+- La imagen de un plan se quita si su dirección ya no responde, y la casilla «Es gratuito» se ve a su tamaño.
+
 ## 16/12/2026
 
 - Filtro por categorías en Categorías, con los planes de todos los usuarios y quién los creó.

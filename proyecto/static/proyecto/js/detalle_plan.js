@@ -27,12 +27,11 @@ if (plan && detalles) {
         etiqueta.textContent = 'Creado por';
         const valor = document.createElement('dd');
         const enlace = document.createElement('a');
-        enlace.className = 'enlace-autor';
         enlace.href = `/usuario/${encodeURIComponent(plan.usuario)}/`;
         enlace.textContent = `@${plan.usuario}`;
         valor.appendChild(enlace);
         fila.append(etiqueta, valor);
-        document.querySelector('.detalles-plan').appendChild(fila);
+        document.querySelector('.datos-ficha').appendChild(fila);
     }
     document.querySelector('[data-plan-short-description]').textContent = plan.descripcion;
     document.querySelector('[data-plan-long-description]').textContent =
@@ -50,32 +49,22 @@ if (plan && detalles) {
             const valor = document.createElement('dd');
             valor.textContent = textoPrecio;
             fila.append(etiqueta, valor);
-            document.querySelector('.detalles-plan').appendChild(fila);
+            document.querySelector('.datos-ficha').appendChild(fila);
         }
     }
 
-    if (plan.imagen_url) {
-        try {
-            const urlImagen = new URL(plan.imagen_url);
-            if (['http:', 'https:'].includes(urlImagen.protocol)) {
-                const imagen = document.createElement('img');
-                imagen.src = urlImagen.href;
-                imagen.alt = plan.titulo;
-                imagen.loading = 'lazy';
-                imagen.referrerPolicy = 'no-referrer';
-                detalles.insertBefore(imagen, detalles.firstChild);
-            }
-        } catch (error) {
-            console.error('No se pudo mostrar la imagen del plan.', error);
-        }
+    const textoPlan = document.querySelector('[data-plan-text]');
+    const imagen = crearImagenPlan(plan);
+    if (imagen) {
+        textoPlan.prepend(imagen);
     }
-
     if (plan.usuario) {
-        detalles.insertBefore(crearZonaLikes(plan), document.querySelector('[data-plan-long-description]').nextSibling);
+        textoPlan.appendChild(crearZonaLikes(plan));
     }
 
-    document.title = plan.titulo;
+    document.title = `${plan.titulo} - Plan&Go`;
     detalles.hidden = false;
 } else {
+    document.querySelector('[data-plan-title]').textContent = 'Plan no encontrado';
     document.querySelector('[data-plan-not-found]').hidden = false;
 }

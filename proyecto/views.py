@@ -10,37 +10,34 @@ from .models import Actividad
 ACTIVIDADES = [
     {
         'id': 1,
-        'nombre': 'Actividad 1',
+        'nombre': 'Música en directo',
         'categoria': 'Música',
-        'descripcion': 'Disfruta de música en directo.',
+        'descripcion': 'Conciertos de distintos estilos para ir en grupo.',
         'descripcion_grande': (
-            'Vive una experiencia inolvidable escuchando música en directo junto a otras personas. '
-            'Puedes descubrir nuevos artistas, disfrutar de diferentes estilos musicales y compartir '
-            'una tarde o noche llena de ritmo, ambiente y buena compañía.'
+            'Vamos a escuchar música en directo con otras personas, por la tarde o por la noche. '
+            'Hay artistas y estilos distintos, así que es fácil salir con algún grupo nuevo apuntado.'
         ),
         'puntuacion': 4.5,
     },
     {
         'id': 2,
-        'nombre': 'Actividad 2',
+        'nombre': 'Deporte en grupo',
         'categoria': 'Deporte',
-        'descripcion': 'Haz deporte con otras personas.',
+        'descripcion': 'Una sesión al aire libre, adaptada a tu nivel.',
         'descripcion_grande': (
-            'Participa en una actividad deportiva y mejora tu bienestar mientras conoces a gente '
-            'con tus mismos intereses. Puedes elegir una sesión adaptada a tu nivel, practicar '
-            'ejercicio al aire libre y convertir el deporte en una experiencia divertida y social.'
+            'Ejercicio al aire libre con gente que también quiere moverse. Eliges una sesión '
+            'adaptada a tu nivel, así que puedes venir aunque lleves tiempo sin hacer deporte.'
         ),
         'puntuacion': 4.0,
     },
     {
         'id': 3,
-        'nombre': 'Actividad 3',
+        'nombre': 'Visita a un mercado local',
         'categoria': 'Cultura',
-        'descripcion': 'Visita un mercado local.',
+        'descripcion': 'Productos tradicionales, artesanía y puestos especializados.',
         'descripcion_grande': (
-            'Recorre un mercado local y descubre productos tradicionales, artesanía y puestos '
-            'especializados. La visita te permitirá conocer la cultura de la zona, conversar con '
-            'los comerciantes y encontrar sabores o objetos únicos que no suelen verse en tiendas.'
+            'Recorremos un mercado de la zona, con tiempo para hablar con los comerciantes. Hay '
+            'productos tradicionales, artesanía y puestos con cosas que no suelen verse en tiendas.'
         ),
         'puntuacion': 3.5,
     },
@@ -61,7 +58,7 @@ def inicio(request):
         puntuacion_media = total_puntuaciones / len(ACTIVIDADES)
 
     return render(request, 'proyecto/inicio.html', {
-        'titulo': 'Bienvenido a mi proyecto',
+        'titulo': '¿Qué plan hacemos?',
         'actividades': ACTIVIDADES,
         'puntuacion_media': puntuacion_media,
         'numero_planes': len(ACTIVIDADES),

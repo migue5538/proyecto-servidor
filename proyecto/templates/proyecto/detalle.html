@@ -4,25 +4,31 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ actividad.nombre }}</title>
-    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=13">
-    <script src="{% static 'proyecto/js/account.js' %}?v=16" defer></script>
+    <title>{{ actividad.nombre }} - Plan&amp;Go</title>
+    <link rel="stylesheet" href="{% static 'proyecto/css/style.css' %}?v=14">
+    <script src="{% static 'proyecto/js/account.js' %}?v=17" defer></script>
 </head>
-<body class="pagina-detalle">
+<body>
     {{ actividad|json_script:"datos-actividad-vista" }}
-    <header class="portada portada-compacta">
-        <div class="contenido-portada">
-            <a class="marca" href="{% url 'inicio' %}">Plan<span>&</span>Go</a>
-            <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Actividad</p>
-            <h1>{{ actividad.nombre }}</h1>
-        </div>
-    </header>
-    <main class="contenedor-pagina contenedor-pagina-estrecho">
-        <article class="tarjeta tarjeta-detalle">
-            <span class="insignia insignia-puntuacion">★ {{ actividad.puntuacion }} / 5</span>
-            <p class="descripcion-tarjeta">{{ actividad.descripcion }}</p>
-            <p>{{ actividad.descripcion_grande }}</p>
-            <a class="boton enlace-volver" href="{% url 'inicio' %}">Volver a las actividades</a>
+    {% include 'proyecto/parciales/barra.html' %}
+    <main class="contenedor-pagina">
+        <p class="ruta-navegacion"><a href="{% url 'inicio' %}">Inicio</a> / Actividad</p>
+        <h1>{{ actividad.nombre }}</h1>
+        <article class="ficha">
+            <dl class="datos-ficha">
+                <div>
+                    <dt>Categoría</dt>
+                    <dd>{{ actividad.categoria }}</dd>
+                </div>
+                <div>
+                    <dt>Puntuación</dt>
+                    <dd>{{ actividad.puntuacion }} de 5</dd>
+                </div>
+            </dl>
+            <div class="texto-ficha">
+                <p class="entradilla">{{ actividad.descripcion }}</p>
+                <p>{{ actividad.descripcion_grande }}</p>
+            </div>
         </article>
     </main>
 </body>
